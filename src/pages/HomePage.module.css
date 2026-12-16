@@ -1,0 +1,348 @@
+/* ---------- ヒーロー ---------- */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'text art'
+    'lead lead'
+    'actions actions';
+  column-gap: var(--space-3);
+  align-items: end;
+  padding: var(--space-2) 0 var(--space-8);
+}
+
+.heroText {
+  grid-area: text;
+}
+
+.heroArt {
+  grid-area: art;
+  align-self: end;
+}
+
+.heroLead {
+  grid-area: lead;
+}
+
+.heroActions {
+  grid-area: actions;
+}
+
+@media (min-width: 900px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 460px);
+    grid-template-areas:
+      'text art'
+      'lead art'
+      'actions art';
+    grid-template-rows: auto auto 1fr;
+    column-gap: var(--space-8);
+    align-items: start;
+  }
+
+  .heroArt {
+    align-self: center;
+    margin: calc(var(--space-6) * -1) 0 calc(var(--space-4) * -1);
+  }
+}
+
+.heroTitle {
+  margin-top: var(--space-2);
+  font-size: 2.25rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  line-height: 1.25;
+}
+
+.copy {
+  margin-top: var(--space-1);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  color: var(--color-accent-text);
+  letter-spacing: 0.06em;
+}
+
+.heroLead {
+  max-width: 30em;
+  margin-top: var(--space-3);
+  font-size: var(--fs-sm);
+  color: var(--color-text-sub);
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+}
+
+@media (min-width: 1024px) {
+  .hero {
+    padding-bottom: var(--space-10);
+  }
+
+  .heroTitle {
+    font-size: 3rem;
+  }
+}
+
+/* ---------- 今日の芝猫 / 今週の企画 ---------- */
+.topGrid {
+  display: grid;
+  gap: var(--space-10);
+}
+
+@media (min-width: 900px) {
+  .topGrid {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: var(--space-8);
+    align-items: start;
+  }
+}
+
+.today {
+  display: grid;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  transition: box-shadow var(--duration) var(--ease);
+}
+
+.today:hover {
+  box-shadow: var(--shadow-md);
+}
+
+@media (min-width: 640px) {
+  .today {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+.todayMedia {
+  position: relative;
+  min-height: 200px;
+  background: var(--color-beige);
+}
+
+.todayMedia > div {
+  height: 100%;
+}
+
+@media (min-width: 640px) {
+  .todayMedia > div > div {
+    height: 100%;
+  }
+}
+
+.todayLoading {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  min-height: 200px;
+  color: var(--color-text-faint);
+}
+
+.todayBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+}
+
+.todayHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.todayName {
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.todaySkeleton,
+.contestSkeleton {
+  height: 260px;
+  border-radius: var(--radius-lg);
+  background: var(--color-beige);
+}
+
+.contestSkeleton {
+  height: 180px;
+}
+
+.contest {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--color-text);
+  color: #fff;
+  transition: transform var(--duration) var(--ease);
+}
+
+.contest:hover {
+  transform: translateY(-2px);
+}
+
+.contestTop {
+  display: flex;
+  justify-content: space-between;
+}
+
+.contestBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+.sampleTag {
+  padding: 4px 8px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.contestTitle {
+  margin-top: var(--space-2);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.contestDesc {
+  font-size: var(--fs-sm);
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.contestDates {
+  margin-top: var(--space-2);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* ---------- 思い出の一枚 ---------- */
+.memory {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-beige);
+}
+
+@media (min-width: 640px) {
+  .memory {
+    grid-template-columns: 220px 1fr;
+    gap: var(--space-6);
+    align-items: center;
+    padding: var(--space-5);
+  }
+}
+
+.memoryMedia {
+  max-width: 220px;
+}
+
+.memoryBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.memoryLabel {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--color-text-sub);
+}
+
+.memoryCat {
+  font-size: var(--fs-lg);
+  font-weight: 800;
+}
+
+.memoryCaption {
+  font-size: var(--fs-sm);
+}
+
+.memoryAuthor {
+  font-size: var(--fs-xs);
+  color: var(--color-text-faint);
+}
+
+/* ---------- 図鑑・マップへの導線 ---------- */
+.bannerRow {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-10);
+}
+
+@media (min-width: 900px) {
+  .bannerRow {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-4);
+  }
+}
+
+.bookBanner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  transition: border-color var(--duration) var(--ease);
+}
+
+.bookBanner:hover {
+  border-color: var(--color-accent);
+}
+
+.bookIcon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-md);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.bookText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.bookTitle {
+  font-size: var(--fs-lg);
+  font-weight: 800;
+}
+
+.bookLead {
+  font-size: var(--fs-sm);
+  color: var(--color-text-sub);
+}
+
+.bookArrow {
+  flex-shrink: 0;
+  color: var(--color-accent);
+}

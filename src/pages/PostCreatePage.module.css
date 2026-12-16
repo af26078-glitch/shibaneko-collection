@@ -1,0 +1,339 @@
+/* 段階式の投稿（Figma：写真を選ぶ → 次へ） */
+.stepBar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.stepLabel {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--color-text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.next {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 40px;
+  padding: 0 8px 0 16px;
+  border: none;
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  color: #fff;
+  font-weight: 700;
+}
+
+.next:disabled {
+  background: var(--color-beige-deep);
+  color: var(--color-text-faint);
+  cursor: not-allowed;
+}
+
+.pickBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: var(--space-5);
+}
+
+.detailsHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.thumb {
+  flex-shrink: 0;
+  width: 72px;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+}
+
+.detailsForm {
+  margin-top: var(--space-6);
+}
+
+.drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border: 2px dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text-sub);
+  transition:
+    border-color var(--duration) var(--ease),
+    background-color var(--duration) var(--ease);
+}
+
+@media (min-width: 900px) {
+  .drop {
+    aspect-ratio: 4 / 5;
+  }
+}
+
+button.drop:hover,
+.dragOver {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.dropError {
+  border-color: var(--color-danger);
+}
+
+.dropIcon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.dropTitle {
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.dropHint {
+  font-size: var(--fs-xs);
+}
+
+.preview {
+  position: relative;
+}
+
+.change {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  box-shadow: var(--shadow-sm);
+}
+
+.fieldError {
+  margin-top: 6px;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--color-danger);
+}
+
+.privacy {
+  margin-top: var(--space-2);
+  font-size: var(--fs-xs);
+  color: var(--color-text-faint);
+}
+
+/* 猫の選択 */
+.fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.catGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.catOption {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 12px;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  cursor: pointer;
+  transition:
+    border-color var(--duration) var(--ease),
+    background-color var(--duration) var(--ease);
+}
+
+.catOption:hover {
+  border-color: var(--color-border-strong);
+}
+
+.catOption:has(input:focus-visible) {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.selected,
+.selected:hover {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.catIcon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--color-beige);
+  color: var(--color-accent-text);
+}
+
+.selected .catIcon {
+  background: var(--color-accent);
+  color: #fff;
+}
+
+.catName {
+  display: flex;
+  flex-direction: column;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.catName small {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--color-text-sub);
+}
+
+/* エリアの選択 */
+.optionalTag {
+  margin-left: 4px;
+  padding: 1px 6px;
+  border-radius: var(--radius-full);
+  background: var(--color-beige);
+  color: var(--color-text-sub);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.areaGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.areaOption {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 6px 12px;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.areaOption.selected {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+
+.areaOption:has(input:focus-visible) {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.areaCode {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--color-beige);
+  color: var(--color-accent-text);
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.selected .areaCode {
+  background: var(--color-accent);
+  color: #fff;
+}
+
+.areaHint {
+  margin-top: 6px;
+  font-size: var(--fs-xs);
+  color: var(--color-text-sub);
+}
+
+/* 確認画面 */
+.confirm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: var(--space-5);
+}
+
+.confirm img {
+  object-fit: contain;
+}
+
+.confirmMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.author {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.caption {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.muted {
+  font-size: var(--fs-xs);
+  color: var(--color-text-faint);
+}
+
+.gap {
+  margin-top: var(--space-4);
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+/* どこに載るかの説明（投稿の入口が複数あってもわかるように） */
+.whereNote {
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-beige);
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+  color: var(--color-text-sub);
+}

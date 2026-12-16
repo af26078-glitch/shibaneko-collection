@@ -1,0 +1,137 @@
+.art {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.blob {
+  fill: var(--color-beige);
+}
+
+.card {
+  fill: var(--color-surface);
+  stroke: var(--color-border-strong);
+  stroke-width: 1.5;
+}
+
+.photoA {
+  fill: var(--color-accent-soft);
+}
+
+.photoB {
+  fill: #e9efe6;
+}
+
+.photoIcon {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.sun {
+  fill: #f3d9a8;
+}
+
+.hill {
+  fill: #cfdcc6;
+}
+
+.paws {
+  fill: var(--color-accent);
+  opacity: 0.28;
+}
+
+.cat {
+  stroke: var(--color-text);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.body {
+  fill: var(--color-surface);
+}
+
+.line,
+.tail {
+  fill: none;
+}
+
+.tail {
+  transform-origin: 352px 292px;
+  animation: sway 3.6s ease-in-out infinite;
+}
+
+.earInner {
+  fill: var(--color-accent-soft);
+  stroke: none;
+}
+
+.nose {
+  fill: var(--color-text);
+  stroke-width: 1.5;
+}
+
+.whisker {
+  fill: none;
+  stroke-width: 2;
+  opacity: 0.55;
+}
+
+.cheek {
+  fill: var(--color-accent);
+  stroke: none;
+  opacity: 0.25;
+}
+
+.heart {
+  fill: var(--color-accent);
+  opacity: 0.85;
+  transform-origin: 380px 118px;
+  animation: float 3.6s ease-in-out infinite;
+}
+
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-9deg);
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+/* スマホ・タブレットでは、絵の中の猫の部分だけを切り出して小さく見せる */
+@media (max-width: 899px) {
+  .wrap {
+    position: relative;
+    width: 96px;
+    height: 132px;
+    overflow: hidden;
+  }
+
+  .art {
+    position: absolute;
+    left: -167px;
+    top: -66px;
+    width: 290px;
+  }
+
+  .cards,
+  .paws,
+  .blob {
+    display: none;
+  }
+}

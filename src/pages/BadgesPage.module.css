@@ -1,0 +1,38 @@
+.progress {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+.progressText {
+  flex-shrink: 0;
+  font-size: var(--fs-sm);
+  color: var(--color-text-sub);
+  font-variant-numeric: tabular-nums;
+}
+
+.progressText strong {
+  font-size: var(--fs-lg);
+  color: var(--color-text);
+}
+
+.bar {
+  flex: 1;
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--color-beige);
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-accent);
+  transition: width 400ms var(--ease);
+}
+
+.list {
+  margin-top: var(--space-6);
+}

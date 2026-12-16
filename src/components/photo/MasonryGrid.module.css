@@ -1,0 +1,49 @@
+.grid {
+  display: grid;
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+@media (min-width: 640px) {
+  .grid {
+    gap: var(--space-4);
+  }
+
+  .column {
+    gap: var(--space-5);
+  }
+}
+
+.skeleton {
+  border-radius: var(--radius-lg);
+  background: linear-gradient(90deg, #f0e9df 0%, #f7f2eb 50%, #f0e9df 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+.line {
+  height: 10px;
+  margin: 10px 4px 0;
+  border-radius: 6px;
+}
+
+.short {
+  width: 45%;
+  margin-top: 8px;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}

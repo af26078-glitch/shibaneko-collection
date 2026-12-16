@@ -1,0 +1,311 @@
+.shell {
+  min-height: 100dvh;
+}
+
+.sampleBanner {
+  padding: 6px var(--space-4);
+  background: var(--color-beige);
+  color: var(--color-text-sub);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-align: center;
+}
+
+/* ---------- 上部ヘッダー（〜1023px） ---------- */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--header-h);
+  padding: 0 var(--space-4);
+  background: rgba(251, 249, 246, 0.92);
+  backdrop-filter: saturate(1.4) blur(10px);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.headerIcon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: var(--color-text-sub);
+}
+
+.headerIcon:hover {
+  background: var(--color-beige);
+}
+
+.headerIcon:global(.active) {
+  color: var(--color-accent);
+}
+
+.headerIcon {
+  position: relative;
+}
+
+/* 未読の通知があるときの印 */
+.dot {
+  position: absolute;
+  top: 9px;
+  right: 10px;
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--color-bg);
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+.count {
+  min-width: 20px;
+  margin-left: auto;
+  padding: 1px 6px;
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.headerAvatar {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+}
+
+.main {
+  padding-bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom) + var(--space-8));
+}
+
+/* ---------- 下部ナビ（〜1023px） ---------- */
+.bottomNav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  height: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid var(--color-border);
+}
+
+.bottomItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  color: var(--color-text-faint);
+  transition: color var(--duration) var(--ease);
+}
+
+.bottomIcon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 28px;
+}
+
+.bottomIcon .dot {
+  top: -1px;
+  right: 0;
+}
+
+.bottomActive {
+  color: var(--color-text);
+}
+
+.bottomActive svg {
+  color: var(--color-accent);
+}
+
+/* プロフィールのアバターは、選択中のとき輪郭で示す */
+.bottomActive .bottomIcon > span,
+.bottomActive .bottomIcon > img {
+  box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-accent);
+}
+
+/* 投稿タブ：アイコンをアクセント色の丸で目立たせる */
+.bottomPost .bottomIcon {
+  width: 34px;
+  height: 28px;
+  border-radius: 10px;
+  background: var(--color-accent);
+}
+
+.bottomPost .bottomIcon svg,
+.bottomPost.bottomActive .bottomIcon svg {
+  color: #fff;
+}
+
+.bottomLabel {
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* ---------- サイドバー（1024px〜） ---------- */
+.sidebar {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .header,
+  .bottomNav {
+    display: none;
+  }
+
+  .shell {
+    padding-left: var(--sidebar-w);
+  }
+
+  .main {
+    padding-bottom: var(--space-12);
+  }
+
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    width: var(--sidebar-w);
+    padding: var(--space-6) var(--space-4);
+    border-right: 1px solid var(--color-border);
+    background: var(--color-bg);
+  }
+
+  .sidebarLogo {
+    padding: 0 var(--space-2) var(--space-8);
+  }
+
+  .sideNav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .navItem {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: 9px var(--space-3);
+    border-radius: var(--radius-md);
+    color: var(--color-text-sub);
+    transition:
+      background-color var(--duration) var(--ease),
+      color var(--duration) var(--ease);
+  }
+
+  .navItem:hover {
+    background: var(--color-beige);
+    color: var(--color-text);
+  }
+
+  .active {
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .active .navIcon {
+    color: var(--color-accent);
+  }
+
+  .navIcon,
+  .postIcon {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+  }
+
+  .postIcon {
+    border-radius: 10px;
+    background: var(--color-accent);
+    color: #fff;
+  }
+
+  .navText {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+  }
+
+  .navLabel {
+    font-family: var(--font-display);
+    font-size: 12.5px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+  }
+
+  .navJa {
+    font-size: 11px;
+    color: var(--color-text-faint);
+  }
+
+  .navTextJa {
+    font-size: var(--fs-md);
+    font-weight: 700;
+  }
+
+  .sideHeading {
+    margin: var(--space-5) var(--space-3) var(--space-1);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--color-text-faint);
+  }
+
+  .sidebarFoot {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin-top: auto;
+  }
+
+  .sideUser {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2);
+    border-radius: var(--radius-md);
+  }
+
+  .sideUser:hover {
+    background: var(--color-beige);
+  }
+
+  .sideUserName {
+    overflow: hidden;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .campus {
+    padding: 0 var(--space-2);
+    font-size: 11px;
+    color: var(--color-text-faint);
+  }
+}

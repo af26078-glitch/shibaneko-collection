@@ -1,0 +1,313 @@
+/* マップは最初の画面なので、上の余白を詰めて地図を早く見せる */
+.page {
+  padding-top: var(--space-4);
+}
+
+.titleRow {
+  max-width: 640px;
+}
+
+.notice {
+  display: flex;
+  gap: var(--space-2);
+  max-width: 640px;
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+}
+
+.shortcuts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  max-width: 640px;
+  margin-top: var(--space-8);
+}
+
+.shortcutsTitle {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--color-text-sub);
+}
+
+.shortcut {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: var(--space-3) var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  text-align: center;
+}
+
+.shortcut svg {
+  color: var(--color-accent);
+}
+
+.shortcut:hover {
+  border-color: var(--color-accent);
+}
+
+@media (min-width: 640px) {
+  .shortcut {
+    flex-direction: row;
+    justify-content: center;
+    font-size: var(--fs-sm);
+  }
+}
+
+.noticeIcon {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* スマホ基準：画面の横幅いっぱい（左右の余白まで使う）に地図を収める。横スクロールはしない */
+.map {
+  position: relative;
+  margin: var(--space-3) calc(var(--space-4) * -1) 0;
+  overflow: hidden;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  background: #efe9de;
+}
+
+.mapSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1479 / 939;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 画面が広いとき（タブレット・PC）も、スマホに近い大きさまでにとどめる */
+@media (min-width: 640px) {
+  .map {
+    max-width: 640px;
+    margin-left: 0;
+    margin-right: 0;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+  }
+}
+
+.mapHint {
+  max-width: 640px;
+  margin-top: var(--space-1);
+  line-height: 1.6;
+  font-size: var(--fs-xs);
+  color: var(--color-text-faint);
+}
+
+.area {
+  cursor: pointer;
+  outline: none;
+}
+
+.area polygon {
+  fill: var(--color-accent);
+  fill-opacity: 0.08;
+  stroke: var(--color-accent);
+  stroke-width: 3;
+  stroke-dasharray: 12 10;
+  stroke-opacity: 0.55;
+  transition:
+    fill-opacity var(--duration) var(--ease),
+    stroke-opacity var(--duration) var(--ease);
+}
+
+.area:hover polygon,
+.area:focus-visible polygon {
+  fill-opacity: 0.18;
+  stroke-opacity: 0.9;
+}
+
+.selected polygon {
+  fill-opacity: 0.24;
+  stroke-opacity: 1;
+  stroke-dasharray: none;
+  stroke-width: 5;
+}
+
+.dimmed polygon {
+  fill-opacity: 0.02;
+  stroke-opacity: 0.25;
+}
+
+.bubble {
+  cursor: pointer;
+}
+
+.bubbleDimmed {
+  opacity: 0.55;
+}
+
+.bubble rect {
+  fill: var(--color-surface);
+  stroke: var(--color-accent);
+  stroke-width: 4;
+}
+
+.bubbleSelected rect {
+  fill: var(--color-accent);
+}
+
+.bubbleCode {
+  fill: var(--color-accent);
+  font-family: var(--font-display);
+  font-size: 54px;
+  font-weight: 800;
+  text-anchor: middle;
+}
+
+.bubbleCount {
+  fill: var(--color-text);
+  font-size: 50px;
+  font-weight: 800;
+}
+
+.bubbleSelected .bubbleCode,
+.bubbleSelected .bubbleCount {
+  fill: #fff;
+}
+
+.areaList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  max-width: 640px;
+  margin-top: var(--space-4);
+}
+
+/* スマホで2列に並べるため、記号と名前を上、枚数を下にする */
+.areaChip {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas:
+    'code name'
+    'code count';
+  align-items: center;
+  column-gap: var(--space-2);
+  row-gap: 2px;
+  min-height: 64px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  text-align: left;
+  transition:
+    border-color var(--duration) var(--ease),
+    background-color var(--duration) var(--ease);
+}
+
+.areaChip:hover {
+  border-color: var(--color-accent);
+}
+
+.areaChip[aria-checked='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.chipCode {
+  grid-area: code;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+
+.chipName {
+  grid-area: name;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.chipCount {
+  grid-area: count;
+  font-size: 0.6875rem;
+  color: var(--color-text-sub);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 選んだエリアの写真。スマホでは押したあとここまで送るので、上のヘッダーに隠れないよう余白をとる */
+.photos {
+  max-width: 640px;
+  scroll-margin-top: 72px;
+}
+
+.photosHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-accent-soft);
+}
+
+.photosCode {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-weight: 800;
+}
+
+.photosTitle {
+  flex: 1;
+  min-width: 0;
+}
+
+.photosTitle h2 {
+  font-size: var(--fs-md);
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.photosTitle p {
+  margin-top: 2px;
+  font-size: var(--fs-xs);
+  color: var(--color-text-sub);
+}
+
+.photosClose {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--color-text-sub);
+}
+
+.photosClose:hover {
+  background: var(--color-surface);
+}

@@ -1,0 +1,95 @@
+.profile {
+  display: grid;
+  gap: var(--space-6);
+}
+
+@media (min-width: 768px) {
+  .profile {
+    grid-template-columns: minmax(240px, 2fr) minmax(0, 3fr);
+    gap: var(--space-10);
+    align-items: start;
+    max-width: 1080px;
+  }
+}
+
+.mainPhoto {
+  position: relative;
+  max-width: 420px;
+}
+
+.noPhoto {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 16px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-align: center;
+  color: var(--color-text-sub);
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.info > dl {
+  align-self: stretch;
+}
+
+.name {
+  margin-top: -6px;
+  font-size: 2.25rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  line-height: 1.3;
+}
+
+.description {
+  white-space: pre-wrap;
+}
+
+.descriptionEmpty {
+  font-size: var(--fs-sm);
+  color: var(--color-text-faint);
+}
+
+.policy {
+  font-size: var(--fs-xs);
+  color: var(--color-text-sub);
+}
+
+.favGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  align-items: start;
+}
+
+@media (min-width: 768px) {
+  .favGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4);
+    max-width: 900px;
+  }
+}
+
+.safety {
+  margin-top: var(--space-8);
+  max-width: 720px;
+}
+
+.postBox {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.postHint {
+  max-width: 32em;
+  font-size: var(--fs-xs);
+  color: var(--color-text-sub);
+}

@@ -1,0 +1,84 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.labelRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.optional {
+  padding: 1px 6px;
+  border-radius: var(--radius-full);
+  background: var(--color-beige);
+  color: var(--color-text-sub);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.counter {
+  font-size: var(--fs-xs);
+  color: var(--color-text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.over {
+  color: var(--color-danger);
+  font-weight: 700;
+}
+
+.control {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-size: 16px; /* iOS で入力時にズームしないよう 16px 以上 */
+  transition:
+    border-color var(--duration) var(--ease),
+    box-shadow var(--duration) var(--ease);
+}
+
+.control::placeholder {
+  color: var(--color-text-faint);
+}
+
+.control:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
+}
+
+.textarea {
+  min-height: 108px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.invalid,
+.invalid:focus {
+  border-color: var(--color-danger);
+}
+
+.hint {
+  font-size: var(--fs-xs);
+  color: var(--color-text-sub);
+}
+
+.error {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--color-danger);
+}

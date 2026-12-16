@@ -1,0 +1,14 @@
+node_modules
+dist
+*.local
+.env
+.env.*
+!.env.example
+!.env.prototype
+dist-prototype
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
+coverage
+.claude/settings.local.json
+_github-upload

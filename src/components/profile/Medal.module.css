@@ -1,0 +1,42 @@
+.medal {
+  position: relative;
+  display: block;
+  width: 64px;
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.face {
+  fill: var(--medal);
+}
+
+.inner {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.55);
+  stroke-width: 2.5;
+  stroke-dasharray: 3 4;
+}
+
+.ribbon {
+  fill: var(--medal);
+  opacity: 0.6;
+}
+
+/* アイコンはメダルの円の中心に重ねる（円の中心は viewBox の y=44 / 46） */
+.icon {
+  position: absolute;
+  left: 50%;
+  top: calc(44 / 150 * 100%);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  transform: translate(-50%, -50%);
+}
+
+.iconRound {
+  top: calc(46 / 150 * 100%);
+}

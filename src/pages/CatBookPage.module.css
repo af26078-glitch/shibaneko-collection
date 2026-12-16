@@ -1,0 +1,31 @@
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  margin-top: var(--space-6);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: var(--space-4);
+  max-width: 1080px;
+}
+
+@media (max-width: 639px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+}
+
+.skeleton {
+  aspect-ratio: 4 / 6;
+  border-radius: var(--radius-lg);
+  background: var(--color-beige);
+}
+
+.note {
+  font-size: var(--fs-xs);
+  color: var(--color-text-faint);
+}

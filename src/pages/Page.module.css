@@ -1,0 +1,152 @@
+/* 画面共通のレイアウト */
+.page {
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-4) 0;
+}
+
+.narrow {
+  max-width: 640px;
+}
+
+.medium {
+  max-width: 1080px;
+}
+
+@media (min-width: 640px) {
+  .page {
+    padding: var(--space-6) var(--space-6) 0;
+  }
+}
+
+@media (min-width: 1024px) {
+  .page {
+    padding: var(--space-10) var(--space-10) 0;
+  }
+}
+
+.eyebrow {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  color: var(--color-accent);
+}
+
+.title {
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  line-height: 1.4;
+}
+
+@media (min-width: 1024px) {
+  .title {
+    font-size: var(--fs-2xl);
+  }
+}
+
+.lead {
+  margin-top: var(--space-1);
+  font-size: var(--fs-sm);
+  color: var(--color-text-sub);
+}
+
+.section {
+  margin-top: var(--space-10);
+}
+
+.sectionHead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.sectionTitle {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sectionEn {
+  font-family: var(--font-display);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  color: var(--color-accent);
+}
+
+.sectionJa {
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.sectionNote {
+  margin-top: 2px;
+  font-size: var(--fs-xs);
+  color: var(--color-text-sub);
+}
+
+.more {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 2px;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--color-accent-text);
+}
+
+.more:hover {
+  text-decoration: underline;
+}
+
+.backRow {
+  margin-bottom: var(--space-4);
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px 6px 6px;
+  border: none;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text-sub);
+  font-size: var(--fs-sm);
+}
+
+.back:hover {
+  background: var(--color-beige);
+  color: var(--color-text);
+}
+
+.card {
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+@media (min-width: 640px) {
+  .card {
+    padding: var(--space-6);
+  }
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.center {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-12) 0;
+}
