@@ -3,8 +3,8 @@
 芝浦工業大学 大宮キャンパスの猫たちを、学生みんなで記録して楽しむWebアプリです。
 キャッチコピー：「見つける、残す、みんなで楽しむ。」
 
-> 現在の状況：**Phase 1（基礎・デザイン）完了**。データは仮データ（`src/lib/api/mock`）で、保存はされません。
-> 認証・Supabase 連携は Phase 2 で行います。
+> 現在の状況：**Phase 1（基礎・デザイン）完了、Phase 2（Supabase・認証・投稿・いいね・コメント・お気に入り・プッシュ通知）を実装済み**。
+> Supabase の設定（環境変数）がないときは、これまでどおり仮データ（`src/lib/api/mock`）で動きます。
 
 > このリポジトリは [cy25021-lab/shibaneko-collection](https://github.com/cy25021-lab/shibaneko-collection) をもとに、芝猫マップをスマホ向けに作り直した版です。
 
@@ -30,8 +30,9 @@ npm run dev
 
 ## スマホで試す
 
-**方法1：GitHub Pages で開く（おすすめ・ログイン不要）**
-スマホのブラウザで https://af26078-glitch.github.io/shibaneko-collection/ を開きます（誰でも見られます）。
+**方法1：GitHub Pages で開く（おすすめ）**
+スマホのブラウザで https://af26078-glitch.github.io/shibaneko-collection/ を開き、芝浦工業大学のメールアドレスで登録・ログインします。
+iPhone で通知を受け取るときは、Safari の共有ボタン →「ホーム画面に追加」で追加したアプリから開きます（ホーム画面のアプリは Safari とは別に、最初の1回だけログインが必要です）。
 `main` に変更を送ると、GitHub Actions（`.github/workflows/deploy-prototype.yml`）がテストとプロトタイプ用ビルド（`npm run build:prototype`）を行い、自動で更新します。
 
 **方法2：同じ Wi‑Fi のスマホから開発中の画面を開く**
@@ -42,7 +43,7 @@ npm run dev:phone
 
 表示された `Network:` の URL（例 `http://192.168.x.x:5173`）をスマホで開きます。初回は Windows の「ファイアウォールでブロックされています」画面で「プライベート ネットワーク」にチェックを入れて「アクセスを許可する」を押してください。
 
-プロトタイプでは、投稿・いいね・コメントなどは**その端末のブラウザの中だけ**に保存されます（他の人とは共有されません）。最初の状態に戻すときはマイページの「データをリセット」を押します。
+Supabase の設定がない（仮データの）ときは、投稿・いいね・コメントなどは**その端末のブラウザの中だけ**に保存されます（他の人とは共有されません）。最初の状態に戻すときはマイページの「データをリセット」を押します。
 
 ## 画面（Phase 1）
 
@@ -104,6 +105,13 @@ insert into public.allowed_email_domains (domain) values ('ここに大学のド
 insert into public.admin_users (user_id)
 select id from auth.users where email = '管理者にする人のメールアドレス';
 ```
+
+### 認証メールの設定（Supabase のダッシュボード）
+
+- **Authentication → URL Configuration**：Site URL と Redirect URLs に、アプリの URL（`https://af26078-glitch.github.io/shibaneko-collection/`）を入れる。メールのリンクから戻る先になる
+- **Authentication → SMTP Settings**：独自の SMTP（Gmail のアプリ パスワードなど）をつなぐ。つながないと、Supabase の組織のメンバー以外には確認メールが届かない
+- **Authentication → Email Templates**：確認メール・パスワード再設定メールの件名と本文を日本語にしておくと、迷惑メールに入りにくくなる
+- 確認メールのリンクは 1 回しか使えない。2 回目に開くと「期限切れ」になるが、登録はすでに終わっているので、そのままログインすればよい
 
 ### プッシュ通知
 
