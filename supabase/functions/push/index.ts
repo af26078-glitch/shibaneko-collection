@@ -69,7 +69,8 @@ async function send(notificationId: string): Promise<{ sent: number; removed: nu
   const payload = JSON.stringify({ title, body, tag: n.id, url: `./#${buildNotificationPath(type, n.post_id)}` });
 
   const keys = await vapidKeys();
-  webpush.setVapidDetails('mailto:no-reply@shibaneko.invalid', keys.publicKey, keys.privateKey);
+  // 送り主（subject）は実在する URL にする。Apple はダミーのアドレス（.invalid など）だと 403 で断る
+  webpush.setVapidDetails(Deno.env.get('VAPID_SUBJECT') ?? 'https://af26078-glitch.github.io/shibaneko-collection/', keys.publicKey, keys.privateKey);
 
   let sent = 0;
   const gone: string[] = [];
@@ -82,7 +83,7 @@ async function send(notificationId: string): Promise<{ sent: number; removed: nu
         const status = (e as { statusCode?: number }).statusCode;
         // 404/410：その端末の購読はもう無効なので消す
         if (status === 404 || status === 410) gone.push(s.id);
-        else console.error('push failed', status, (e as Error).message);
+        else console.error('push failed', status, (e as { body?: string }).body ?? (e as Error).message);
       }
     }),
   );
