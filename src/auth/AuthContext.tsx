@@ -33,7 +33,8 @@ const AuthContext = createContext<AuthValue | null>(null);
 
 /** メールのリンクから戻ってくる先（このアプリの最初の画面） */
 function appHome(): string {
-  return new URL(import.meta.env.BASE_URL, window.location.origin).href;
+  // スマホ用の版は BASE_URL が "./"（相対）なので、今のページの場所を基準にする（# や ? は付けない）
+  return new URL(import.meta.env.BASE_URL, window.location.origin + window.location.pathname).href;
 }
 
 /** Supabase Auth のエラーを日本語にする */
