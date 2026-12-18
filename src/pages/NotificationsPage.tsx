@@ -116,7 +116,7 @@ export function NotificationsPage() {
                     </span>
                     <span className={styles.meta}>
                       <time dateTime={n.createdAt}>{formatRelativeTime(n.createdAt)}</time>
-                      {n.isSample && <span className={styles.sample}>サンプル</span>}
+                      {n.isSample && <span className={styles.sample}>{api.serverPush ? 'テスト' : 'サンプル'}</span>}
                       {!n.read && <span className={styles.newDot} aria-label="未読" />}
                     </span>
                   </span>

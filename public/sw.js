@@ -16,12 +16,18 @@ self.addEventListener('push', (event) => {
   }
   const title = data.title || '芝猫あつめ';
   event.waitUntil(
-    self.registration.showNotification(title, {
-      body: data.body || '',
-      icon: new URL('icons/icon-192.png', self.registration.scope).href,
-      tag: data.tag,
-      data: { url: data.url || self.registration.scope },
-    }),
+    Promise.all([
+      self.registration.showNotification(title, {
+        body: data.body || '',
+        icon: new URL('icons/icon-192.png', self.registration.scope).href,
+        tag: data.tag,
+        data: { url: data.url || self.registration.scope },
+      }),
+      // 開いている画面にも知らせて、通知の一覧と未読の数をすぐ新しくする
+      self.clients
+        .matchAll({ type: 'window', includeUncontrolled: true })
+        .then((windows) => windows.forEach((w) => w.postMessage({ type: 'notification-arrived' }))),
+    ]),
   );
 });
 

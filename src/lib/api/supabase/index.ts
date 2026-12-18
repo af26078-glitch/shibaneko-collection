@@ -365,6 +365,18 @@ export const supabaseApi: DataApi = {
     if (err) throw new AppError(err);
     const me = await myId();
     const patch: Record<string, unknown> = { username: username.trim(), bio };
+    // 差し替える前の画像（自分のフォルダのもの）を覚えておき、保存できたら消す
+    let oldAvatarPath: string | null = null;
+    if (avatar) {
+      const { data: current } = await supabase().from('profiles').select('avatar_url').eq('id', me).maybeSingle();
+      const marker = '/storage/v1/object/public/avatars/';
+      const url = (current?.avatar_url as string | null) ?? '';
+      const i = url.indexOf(marker);
+      if (i >= 0) {
+        const path = decodeURIComponent(url.slice(i + marker.length).split('?')[0]);
+        if (path.startsWith(`${me}/`)) oldAvatarPath = path;
+      }
+    }
     if (avatar) {
       // ファイル名を毎回変えて、古い画像が表示に残らないようにする
       const path = `${me}/avatar-${Date.now()}.${extOf(avatar)}`;
@@ -376,6 +388,11 @@ export const supabaseApi: DataApi = {
     if (error) {
       if (error.code === '23505') throw new AppError('このユーザー名はすでに使われています。');
       fail(error, 'プロフィールを保存できませんでした。');
+    }
+    if (oldAvatarPath) {
+      // 古い画像が残らないようにする（消せなくてもプロフィールは保存できている）
+      const rm = await supabase().storage.from('avatars').remove([oldAvatarPath]);
+      if (rm.error) console.error(rm.error);
     }
     return toProfile(data as ProfileRow);
   },

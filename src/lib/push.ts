@@ -116,6 +116,15 @@ export function pushRegistration(): Promise<ServiceWorkerRegistration | null> {
 
 /** 起動時に 1 回呼ぶ。対応していない環境や開発中は何もしない */
 export function registerPushServiceWorker(): void {
+  // Service Worker からの「通知が届いた」を受け取って、一覧と未読の数を新しくする
+  if ('serviceWorker' in navigator && !isEmbedded()) {
+    navigator.serviceWorker.addEventListener('message', (e: MessageEvent) => {
+      if ((e.data as { type?: string } | null)?.type === 'notification-arrived') {
+        window.dispatchEvent(new Event(NOTIFICATIONS_CHANGED_EVENT));
+        window.dispatchEvent(new Event(NOTIFICATION_ARRIVED_EVENT));
+      }
+    });
+  }
   if (registration || !('serviceWorker' in navigator) || isEmbedded() || !window.isSecureContext) return;
   if (import.meta.env.DEV) return;
   registration = navigator.serviceWorker
