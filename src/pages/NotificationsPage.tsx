@@ -1,4 +1,4 @@
-import { Award, Bell, Heart, MessageCircle, RefreshCw, Trophy } from 'lucide-react';
+import { Award, Bell, Heart, MessageCircle, RefreshCw, Settings, Trophy } from 'lucide-react';
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { PhotoImage } from '../components/photo/PhotoImage';
@@ -10,6 +10,7 @@ import { useAsync } from '../hooks/useAsync';
 import { api } from '../lib/api';
 import type { AppNotification } from '../lib/api';
 import { formatRelativeTime } from '../lib/format';
+import { NOTIFICATION_ARRIVED_EVENT } from '../lib/push';
 import page from './Page.module.css';
 import styles from './NotificationsPage.module.css';
 
@@ -70,6 +71,12 @@ function Leading({ n }: { n: AppNotification }) {
 export function NotificationsPage() {
   const { data, error, loading, reload } = useAsync(() => api.listNotifications(), []);
 
+  // 新しい通知が届いたら一覧を読み直す
+  useEffect(() => {
+    window.addEventListener(NOTIFICATION_ARRIVED_EVENT, reload);
+    return () => window.removeEventListener(NOTIFICATION_ARRIVED_EVENT, reload);
+  }, [reload]);
+
   // 一覧を表示したら既読にする（表示中の「未読」の印はこの画面を開いている間は残す）
   useEffect(() => {
     if (data && data.some((n) => !n.read)) {
@@ -79,8 +86,16 @@ export function NotificationsPage() {
 
   return (
     <div className={`${page.page} ${page.narrow}`}>
-      <p className={page.eyebrow}>NOTICE</p>
-      <h1 className={page.title}>通知</h1>
+      <div className={styles.head}>
+        <div>
+          <p className={page.eyebrow}>NOTICE</p>
+          <h1 className={page.title}>通知</h1>
+        </div>
+        <Link to="/notifications/settings" className={styles.settingsLink}>
+          <Settings size={16} aria-hidden />
+          通知の設定
+        </Link>
+      </div>
 
       <div className={styles.body}>
         {loading ? (

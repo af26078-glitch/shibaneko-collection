@@ -7,7 +7,8 @@ import type { AreaSummary } from '../../areas';
 import { AppError } from '../../errors';
 import { validateCaption, validateComment, validateTakenOn, validateUsername, validateBio } from '../../validation';
 import { PAGE_SIZE } from '../types';
-import type { Comment, DataApi, Post, Profile } from '../types';
+import type { AppNotification, Comment, DataApi, NotificationType, Post, Profile } from '../types';
+import { deliverPush } from '../../push';
 import { buildMockData } from './data';
 import { blobToDataUrl, clearSnapshot, loadSnapshot, saveSnapshot } from './storage';
 
@@ -158,6 +159,8 @@ export const mockApi: DataApi = {
       }
       throw new AppError(STORAGE_FULL);
     }
+    // 称号の通知はプッシュ通知でも届ける（Phase 2 ではサーバーが送る）
+    if (firstBadge) void deliverPush(clone(db.notifications[0]));
     return withMine(post);
   },
 
@@ -306,6 +309,41 @@ export const mockApi: DataApi = {
     await wait(100);
     for (const n of db.notifications) n.read = true;
     persist();
+  },
+
+  async sendTestNotification(type: NotificationType) {
+    await wait(200);
+    // テスト用の送り主・写真・企画は、仮データの中から選ぶ（サンプルとして表示する）
+    const actor = db.profiles.find((p) => p.id !== db.me.id) ?? null;
+    const myPost = db.posts.find((p) => p.userId === db.me.id) ?? db.posts[0] ?? null;
+    const contest = db.contests[0];
+    const texts: Record<NotificationType, string> = {
+      comment: 'テスト通知です。かわいい写真ですね！',
+      like: '',
+      contest: contest?.title ?? '今週の芝猫ベストショット',
+      badge: 'テストの称号',
+    };
+    const withPost = type === 'comment' || type === 'like';
+    const n: AppNotification = {
+      id: `n-test-${type}-${Date.now()}`,
+      type,
+      actor: withPost && actor ? { id: actor.id, username: actor.username, avatarUrl: actor.avatarUrl } : null,
+      post:
+        withPost && myPost
+          ? { id: myPost.id, imageUrl: myPost.imageUrl, imageWidth: myPost.imageWidth, imageHeight: myPost.imageHeight, isSample: myPost.isSample }
+          : null,
+      text: texts[type],
+      createdAt: new Date().toISOString(),
+      read: false,
+      isSample: true,
+    };
+    db.notifications.unshift(n);
+    if (!persist()) {
+      db.notifications.shift();
+      throw new AppError(STORAGE_FULL);
+    }
+    void deliverPush(clone(n));
+    return clone(n);
   },
 
   async listContests() {

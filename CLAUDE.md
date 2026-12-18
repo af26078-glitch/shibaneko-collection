@@ -48,7 +48,9 @@
   - Figma（ユーザーのデザイン案）を参考に追加（2026-12-07）：アルバムの「大きなカード」表示（`?view=cards`）、メダル型の称号（参加の称号／コンテストの称号の2段）、通知画面 `/notifications` とヘッダーのベル。通知は mock では再読み込みで未読に戻る。Phase 2 で `notifications` テーブル（いいね・コメント・称号獲得・企画開始をトリガーで作成）にする
   - スマホ用プロトタイプ（2026-12-07）：`npm run build:prototype`（`.env.prototype` で HashRouter・相対パス、出力 `dist-prototype/`）で作る。mock のデータは localStorage に保存（`src/lib/api/mock/storage.ts`）、画像は data URL。マイページに「データをリセット」。埋め込み表示では confirm() が使えないので、確認は画面内の Dialog で行う。同じ Wi‑Fi のスマホからは `npm run dev:phone` でも開ける
   - 画面構成を Figma にそろえた（2026-12-07、ユーザーが決定）：下のタブは「通知・バッジ・マップ・投稿・プロフィール」、マップ（`/`）が最初の画面。旧 HOME は `/home`（今日の芝猫・新着）。図鑑・アルバム・おすすめはスマホのヘッダーのアイコンとマップ画面のボタン、PC はサイドバーの「もっと見る」から。バッジ一覧は `/badges`。投稿は「写真を選ぶ → 次へ → 詳しく書く → 確認」の3段階。マップはエリア単位（ピンは出さない）
+  - プッシュ通知（2026-12-19）：文面・行き先・種類ごとのオン/オフは `src/lib/push.ts`（文面は `notificationText` に一本化）。端末の通知は Service Worker（`public/sw.js`、キャッシュはしない）から出し、使えないとき（許可なし・埋め込み表示・非対応ブラウザ）は画面上部の `PushBanner` で出す。設定画面は `/notifications/settings`（許可ボタン・種類ごとのスイッチ・テスト通知）。mock は通知を作ったとき（はじめての投稿の称号、`sendTestNotification`）に `deliverPush` を呼ぶ。iPhone はホーム画面に追加したときだけ通知を受け取れるため、`public/manifest.webmanifest` を用意した
 - [ ] Phase 2：基本機能（Supabase、認証、投稿、いいね、コメント、お気に入り）
+  - プッシュ通知の Phase 2：`push_subscriptions` テーブル（user_id・endpoint・p256dh・auth・作成日時、RLS は本人のみ）に購読を保存する。VAPID の秘密鍵は Edge Function のシークレットに置く（フロントには公開鍵だけ）。notifications への INSERT をきっかけに Edge Function が Web Push を送り、本文は `notificationText` と同じ規則で作る。種類ごとのオン/オフはサーバー側でも見る（DB に保存）。送信で 404/410 が返った購読は削除する。アプリを閉じていても届くのはここから
 - [ ] Phase 3：参加型機能（コンテスト、投票、テーマ企画）
 - [ ] Phase 4：継続利用機能（称号、振り返り、人気写真）
 - [ ] Phase 5：テスト・改善

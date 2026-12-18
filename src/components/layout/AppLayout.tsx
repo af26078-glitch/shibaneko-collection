@@ -3,6 +3,7 @@ import type { LucideIcon } from 'lucide-react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthContext';
 import { useUnreadCount } from '../../hooks/useUnreadCount';
+import { PushBanner } from '../push/PushBanner';
 import { Avatar } from '../ui/Avatar';
 import { Logo } from './Logo';
 import styles from './AppLayout.module.css';
@@ -36,6 +37,7 @@ export function AppLayout() {
 
   return (
     <div className={styles.shell}>
+      <PushBanner />
       <div className={styles.sampleBanner} role="note">
         プロトタイプ：最初に並んでいる写真・ユーザーはサンプルです。投稿や操作はこの端末の中だけに保存されます。
       </div>

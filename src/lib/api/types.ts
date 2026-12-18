@@ -186,6 +186,11 @@ export interface DataApi {
   listNotifications(): Promise<AppNotification[]>;
   countUnreadNotifications(): Promise<number>;
   markNotificationsRead(): Promise<void>;
+  /**
+   * 自分あてにテスト通知を 1 件作り、プッシュ通知で届ける（通知の設定画面の「テスト通知」）。
+   * Phase 2 では Edge Function を呼び、サーバーから Web Push を送る。
+   */
+  sendTestNotification(type: NotificationType): Promise<AppNotification>;
 
   listContests(): Promise<ContestSummary[]>;
   listJoinedContests(userId: string): Promise<ContestSummary[]>;

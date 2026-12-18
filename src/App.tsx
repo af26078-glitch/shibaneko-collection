@@ -12,6 +12,7 @@ import { HomePage } from './pages/HomePage';
 import { MapPage } from './pages/MapPage';
 import { MyPage } from './pages/MyPage';
 import { NotificationsPage } from './pages/NotificationsPage';
+import { NotificationSettingsPage } from './pages/NotificationSettingsPage';
 import { PostCreatePage } from './pages/PostCreatePage';
 import { PostDetailPage } from './pages/PostDetailPage';
 import { ContestsPage, NotFoundPage } from './pages/SimplePages';
@@ -52,6 +53,7 @@ export function App() {
               <Route path="home" element={<HomePage />} />
               <Route path="map" element={<MapRedirect />} />
               <Route path="notifications" element={<NotificationsPage />} />
+              <Route path="notifications/settings" element={<NotificationSettingsPage />} />
               <Route path="badges" element={<BadgesPage />} />
               <Route path="post" element={<PostCreatePage />} />
               <Route path="me" element={<MyPage />} />
