@@ -45,6 +45,8 @@ function authMessage(e: AuthError | Error): string {
   // 大学のメール以外は DB のトリガーで止めている（Supabase はこの言い方で返す）
   if (/Database error saving new user/i.test(m)) return 'このメールアドレスでは登録できません。大学のメールアドレスを使ってください。';
   if (/Password should be at least|weak password/i.test(m)) return 'パスワードは8文字以上で、英字と数字を混ぜてください。';
+  if (/sending confirmation|Email address not authorized|sending.*email/i.test(m))
+    return '確認メールを送れませんでした。時間をおいてもう一度お試しください。';
   if (/rate limit|too many/i.test(m)) return '短い時間に何度も送られました。少し時間をおいてからお試しください。';
   if (/same.*password|different from the old/i.test(m)) return '今と同じパスワードは使えません。';
   return 'うまく処理できませんでした。時間をおいてもう一度お試しください。';
