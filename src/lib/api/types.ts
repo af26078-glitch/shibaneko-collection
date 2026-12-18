@@ -149,6 +149,14 @@ export interface NewPostInput {
   areaId: string | null;
 }
 
+export type NotificationPreferences = Record<NotificationType, boolean>;
+
+export interface PushSubscriptionInput {
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+}
+
 export interface ReportInput {
   targetType: 'post' | 'comment';
   targetId: string;
@@ -191,6 +199,17 @@ export interface DataApi {
    * Phase 2 では Edge Function を呼び、サーバーから Web Push を送る。
    */
   sendTestNotification(type: NotificationType): Promise<AppNotification>;
+
+  /** サーバーからプッシュ通知を送る実装か（false＝アプリを開いているあいだだけ、この端末で出す） */
+  readonly serverPush: boolean;
+  /** 購読に使う公開鍵（VAPID）。serverPush が false なら null */
+  getPushPublicKey(): Promise<string | null>;
+  /** この端末の購読を、ログイン中のユーザーのものとして保存する */
+  savePushSubscription(sub: PushSubscriptionInput): Promise<void>;
+  deletePushSubscription(endpoint: string): Promise<void>;
+  /** 通知の種類ごとのオン・オフ */
+  getNotificationPreferences(): Promise<NotificationPreferences>;
+  updateNotificationPreferences(prefs: NotificationPreferences): Promise<void>;
 
   listContests(): Promise<ContestSummary[]>;
   listJoinedContests(userId: string): Promise<ContestSummary[]>;

@@ -1,5 +1,5 @@
 import { ArrowLeft, BellRing, Send } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Alert } from '../components/ui/Alert';
 import { Button } from '../components/ui/Button';
@@ -11,21 +11,24 @@ import {
   NOTIFICATION_TYPES,
   loadPushSettings,
   pushStatus,
-  requestPushPermission,
   savePushSettings,
 } from '../lib/push';
+import { enablePush, isPushSubscribed } from '../lib/pushSubscription';
 import type { PushSettings, PushStatus } from '../lib/push';
 import page from './Page.module.css';
 import styles from './NotificationSettingsPage.module.css';
 
 /** 端末の通知の状態ごとの説明 */
-function StatusNote({ status }: { status: PushStatus }) {
+function StatusNote({ status, subscribed }: { status: PushStatus; subscribed: boolean }) {
   switch (status) {
     case 'granted':
-      return (
-        <Alert tone="success">
-          端末への通知はオンです。今は、このアプリを開いているあいだに届きます（アプリを閉じていても届くようになるのは、サーバーとつなぐ Phase 2 からです）。
-        </Alert>
+      if (!api.serverPush) {
+        return <Alert tone="success">端末への通知はオンです（プロトタイプでは、このアプリを開いているあいだに届きます）。</Alert>;
+      }
+      return subscribed ? (
+        <Alert tone="success">この端末でプッシュ通知を受け取れます。アプリを閉じていても届きます。</Alert>
+      ) : (
+        <Alert tone="info">通知は許可されていますが、この端末はまだ登録されていません。下のボタンで登録してください。</Alert>
       );
     case 'denied':
       return (
@@ -57,19 +60,51 @@ export function NotificationSettingsPage() {
   const [settings, setSettings] = useState<PushSettings>(() => loadPushSettings());
   const [asking, setAsking] = useState(false);
   const [sending, setSending] = useState<NotificationType | null>(null);
+  const [subscribed, setSubscribed] = useState(false);
   const toast = useToast();
 
+  // サーバーに保存してある設定と、この端末の登録状態を読む
+  useEffect(() => {
+    let alive = true;
+    void api
+      .getNotificationPreferences()
+      .then((p) => {
+        if (!alive) return;
+        setSettings(p);
+        savePushSettings(p);
+      })
+      .catch(() => {});
+    void isPushSubscribed().then((v) => alive && setSubscribed(v));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
   const toggle = (type: NotificationType) => {
+    const prev = settings;
     const next = { ...settings, [type]: !settings[type] };
     setSettings(next);
     savePushSettings(next);
+    api.updateNotificationPreferences(next).catch((e) => {
+      setSettings(prev);
+      savePushSettings(prev);
+      toast(toMessage(e), 'error');
+    });
   };
 
   const enable = async () => {
     setAsking(true);
-    setStatus(await requestPushPermission());
-    setAsking(false);
+    try {
+      setStatus(await enablePush());
+      setSubscribed(await isPushSubscribed());
+    } catch (e) {
+      toast(toMessage(e), 'error');
+    } finally {
+      setAsking(false);
+    }
   };
+
+  const needsRegister = api.serverPush && status === 'granted' && !subscribed;
 
   const sendTest = async (type: NotificationType) => {
     setSending(type);
@@ -95,12 +130,12 @@ export function NotificationSettingsPage() {
       <section className={styles.card}>
         <h2 className={styles.heading}>プッシュ通知</h2>
         <p className={styles.lead}>コメントがついたときや、コンテストが始まったときに、スマホやパソコンの通知でお知らせします。</p>
-        {status === 'default' && (
+        {(status === 'default' || needsRegister) && (
           <Button icon={<BellRing size={18} />} onClick={enable} loading={asking} block>
-            プッシュ通知をオンにする
+            {needsRegister ? 'この端末を登録する' : 'プッシュ通知をオンにする'}
           </Button>
         )}
-        <StatusNote status={status} />
+        <StatusNote status={status} subscribed={subscribed} />
       </section>
 
       <section className={styles.card}>
@@ -124,12 +159,19 @@ export function NotificationSettingsPage() {
             </li>
           ))}
         </ul>
-        <p className={styles.note}>この設定はこの端末に保存されます。通知一覧には、オフにした種類も表示されます。</p>
+        <p className={styles.note}>
+          {api.serverPush ? 'この設定はアカウントに保存され、ほかの端末にも反映されます。' : 'この設定はこの端末に保存されます。'}
+          通知一覧には、オフにした種類も表示されます。
+        </p>
       </section>
 
       <section className={styles.card}>
         <h2 className={styles.heading}>テスト通知</h2>
-        <p className={styles.lead}>押すと、自分あてにテストの通知を送ります（送り主や写真はサンプルです）。</p>
+        <p className={styles.lead}>
+          {api.serverPush
+            ? '押すと、サーバーから自分あてにテストの通知を送ります。アプリを閉じて待つと、届き方を確かめられます。'
+            : '押すと、自分あてにテストの通知を送ります（送り主や写真はサンプルです）。'}
+        </p>
         <div className={styles.tests}>
           {NOTIFICATION_TYPES.map(({ type, label }) => (
             <Button

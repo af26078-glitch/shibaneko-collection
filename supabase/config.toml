@@ -1,0 +1,4 @@
+# Supabase CLI の設定（このリポジトリで使うところだけ）
+[functions.push]
+# DB のトリガー（pg_net）から呼ぶため、JWT の確認はしない。送れるのは「作られたばかりで未送信の通知」だけ
+verify_jwt = false

@@ -12,7 +12,8 @@
  * Phase 2 では、notifications テーブルへの追加をきっかけにサーバー（Supabase Edge Function）が
  * Web Push を送り、public/sw.js の push イベントで同じ文面を出す（文面は notificationText を共通で使う）。
  */
-import type { AppNotification, NotificationType } from './api/types';
+import { buildNotificationPath, buildNotificationText } from '../../supabase/functions/_shared/notification-text.ts';
+import type { AppNotification, NotificationPreferences, NotificationType } from './api/types';
 
 export const NOTIFICATION_TYPES: { type: NotificationType; label: string; example: string }[] = [
   { type: 'comment', label: 'コメント', example: '〇〇さんがコメントしました' },
@@ -21,32 +22,14 @@ export const NOTIFICATION_TYPES: { type: NotificationType; label: string; exampl
   { type: 'badge', label: '称号', example: '称号「〇〇」を獲得しました' },
 ];
 
-/** コメントの引用は長くなりすぎないように切る */
-const QUOTE_MAX = 40;
-
-/** 通知の文面（端末の通知・バナー・Phase 2 のサーバーで共通） */
+/** 通知の文面（端末の通知・バナー・サーバーの Web Push で共通。中身は supabase/functions/_shared にある） */
 export function notificationText(n: Pick<AppNotification, 'type' | 'actor' | 'text'>): { title: string; body: string } {
-  const who = n.actor ? `${n.actor.username}さん` : '誰か';
-  switch (n.type) {
-    case 'comment': {
-      const quote = n.text.length > QUOTE_MAX ? `${n.text.slice(0, QUOTE_MAX)}…` : n.text;
-      return { title: `${who}がコメントしました`, body: quote ? `「${quote}」` : 'あなたの写真にコメントがつきました' };
-    }
-    case 'like':
-      return { title: `${who}がいいねしました`, body: 'あなたの写真にいいねがつきました' };
-    case 'contest':
-      return { title: `「${n.text}」が始まりました`, body: 'フォトコンテスト・企画に参加してみよう' };
-    case 'badge':
-      return { title: `称号「${n.text}」を獲得しました`, body: 'マイページで確認できます' };
-  }
+  return buildNotificationText({ type: n.type, actorName: n.actor?.username ?? null, text: n.text });
 }
 
 /** 通知を押したときに開く画面（アプリ内のパス） */
 export function notificationPath(n: Pick<AppNotification, 'type' | 'post'>): string {
-  if (n.post) return `/posts/${n.post.id}`;
-  if (n.type === 'badge') return '/me';
-  if (n.type === 'contest') return '/contests';
-  return '/notifications';
+  return buildNotificationPath(n.type, n.post?.id ?? null);
 }
 
 /** アプリ内のパス → ブラウザで開く URL（スマホ用プロトタイプは #/ 形式） */
@@ -57,7 +40,7 @@ export function appUrl(path: string): string {
 
 // ---- 種類ごとのオン・オフ（この端末に保存。Phase 2 ではプロフィールの設定として DB に保存する） ----
 
-export type PushSettings = Record<NotificationType, boolean>;
+export type PushSettings = NotificationPreferences;
 const SETTINGS_KEY = 'shibaneko:push-settings';
 export const DEFAULT_PUSH_SETTINGS: PushSettings = { comment: true, like: true, contest: true, badge: true };
 
@@ -133,11 +116,19 @@ export async function requestPushPermission(): Promise<PushStatus> {
 
 let registration: Promise<ServiceWorkerRegistration | null> | null = null;
 
+/** 登録済みの Service Worker（ない・使えないときは null） */
+export function pushRegistration(): Promise<ServiceWorkerRegistration | null> {
+  return registration ?? Promise.resolve(null);
+}
+
 /** 起動時に 1 回呼ぶ。対応していない環境や開発中は何もしない */
 export function registerPushServiceWorker(): void {
   if (registration || !('serviceWorker' in navigator) || isEmbedded() || !window.isSecureContext) return;
   if (import.meta.env.DEV) return;
-  registration = navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => null);
+  registration = navigator.serviceWorker
+    .register(`${import.meta.env.BASE_URL}sw.js`)
+    .then(() => navigator.serviceWorker.ready)
+    .catch(() => null);
 }
 
 // ---- 届ける ----
@@ -190,4 +181,17 @@ export async function deliverPush(n: AppNotification): Promise<'system' | 'banne
   const detail: PushBannerDetail = { id: n.id, title, body, path };
   window.dispatchEvent(new CustomEvent(PUSH_BANNER_EVENT, { detail }));
   return 'banner';
+}
+
+/**
+ * サーバーが送った通知を、この画面にも知らせる（一覧と未読の数を新しくする）。
+ * この端末がプッシュ通知を受け取れないときは、代わりに画面の上のバナーで出す。
+ */
+export async function announceServerNotification(n: AppNotification, subscribed: boolean): Promise<void> {
+  window.dispatchEvent(new Event(NOTIFICATIONS_CHANGED_EVENT));
+  window.dispatchEvent(new Event(NOTIFICATION_ARRIVED_EVENT));
+  if (subscribed || !loadPushSettings()[n.type]) return;
+  const { title, body } = notificationText(n);
+  const detail: PushBannerDetail = { id: n.id, title, body, path: notificationPath(n) };
+  window.dispatchEvent(new CustomEvent(PUSH_BANNER_EVENT, { detail }));
 }

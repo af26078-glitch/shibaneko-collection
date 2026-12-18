@@ -50,7 +50,8 @@
   - 画面構成を Figma にそろえた（2026-12-07、ユーザーが決定）：下のタブは「通知・バッジ・マップ・投稿・プロフィール」、マップ（`/`）が最初の画面。旧 HOME は `/home`（今日の芝猫・新着）。図鑑・アルバム・おすすめはスマホのヘッダーのアイコンとマップ画面のボタン、PC はサイドバーの「もっと見る」から。バッジ一覧は `/badges`。投稿は「写真を選ぶ → 次へ → 詳しく書く → 確認」の3段階。マップはエリア単位（ピンは出さない）
   - プッシュ通知（2026-12-19）：文面・行き先・種類ごとのオン/オフは `src/lib/push.ts`（文面は `notificationText` に一本化）。端末の通知は Service Worker（`public/sw.js`、キャッシュはしない）から出し、使えないとき（許可なし・埋め込み表示・非対応ブラウザ）は画面上部の `PushBanner` で出す。設定画面は `/notifications/settings`（許可ボタン・種類ごとのスイッチ・テスト通知）。mock は通知を作ったとき（はじめての投稿の称号、`sendTestNotification`）に `deliverPush` を呼ぶ。iPhone はホーム画面に追加したときだけ通知を受け取れるため、`public/manifest.webmanifest` を用意した
 - [ ] Phase 2：基本機能（Supabase、認証、投稿、いいね、コメント、お気に入り）
-  - プッシュ通知の Phase 2：`push_subscriptions` テーブル（user_id・endpoint・p256dh・auth・作成日時、RLS は本人のみ）に購読を保存する。VAPID の秘密鍵は Edge Function のシークレットに置く（フロントには公開鍵だけ）。notifications への INSERT をきっかけに Edge Function が Web Push を送り、本文は `notificationText` と同じ規則で作る。種類ごとのオン/オフはサーバー側でも見る（DB に保存）。送信で 404/410 が返った購読は削除する。アプリを閉じていても届くのはここから
+  - 実装（2026-12-19）：DB は `supabase/migrations/20261219000000_phase2_init.sql`（全テーブル RLS、閲覧もログイン必須、通知はトリガーだけが作る）。データ層は `src/lib/api/supabase`、`VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY` があれば Supabase 版、なければ mock。認証は `src/auth/AuthContext.tsx`（PKCE。メールのリンクは `?code=` で戻るので # の画面切り替えとぶつからない）と `src/pages/AuthPages.tsx`（/login /signup /forgot-password /reset-password）。投稿を消したときの画像はアプリが Storage API で消す（SQL からは消せない）
+  - プッシュ通知の送信は Edge Function `push`（`supabase/functions/push`、verify_jwt=false）。VAPID 鍵は最初の GET で作って `push_keys` に保存（service_role だけが読める）。文面は `supabase/functions/_shared/notification-text.ts` をアプリと共通で使う。トリガーは `app_config.functions_url` があるときだけ pg_net で呼ぶ
 - [ ] Phase 3：参加型機能（コンテスト、投票、テーマ企画）
 - [ ] Phase 4：継続利用機能（称号、振り返り、人気写真）
 - [ ] Phase 5：テスト・改善

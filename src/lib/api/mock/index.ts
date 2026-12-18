@@ -8,7 +8,7 @@ import { AppError } from '../../errors';
 import { validateCaption, validateComment, validateTakenOn, validateUsername, validateBio } from '../../validation';
 import { PAGE_SIZE } from '../types';
 import type { AppNotification, Comment, DataApi, NotificationType, Post, Profile } from '../types';
-import { deliverPush } from '../../push';
+import { deliverPush, loadPushSettings, savePushSettings } from '../../push';
 import { buildMockData } from './data';
 import { blobToDataUrl, clearSnapshot, loadSnapshot, saveSnapshot } from './storage';
 
@@ -344,6 +344,20 @@ export const mockApi: DataApi = {
     }
     void deliverPush(clone(n));
     return clone(n);
+  },
+
+  // 仮データでは、サーバーからのプッシュ通知はない（アプリを開いているあいだ、この端末で出す）
+  serverPush: false,
+  async getPushPublicKey() {
+    return null;
+  },
+  async savePushSubscription() {},
+  async deletePushSubscription() {},
+  async getNotificationPreferences() {
+    return loadPushSettings();
+  },
+  async updateNotificationPreferences(prefs) {
+    savePushSettings(prefs);
   },
 
   async listContests() {

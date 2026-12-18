@@ -1,9 +1,12 @@
 /**
  * 画面から使うデータ API の入口。
- * Phase 1 は mock のみ。Phase 2 で Supabase 実装（src/lib/api/supabase）を作り、ここで切り替える。
+ * Supabase の URL と anon キーが設定されていれば Supabase 版、なければ仮データ（mock）で動く。
  */
 import { mockApi } from './mock';
+import { supabaseApi } from './supabase';
+import { supabaseConfigured } from './supabase/client';
 import type { DataApi } from './types';
 
-export const api: DataApi = mockApi;
+export const usingSupabase = supabaseConfigured;
+export const api: DataApi = supabaseConfigured ? supabaseApi : mockApi;
 export * from './types';

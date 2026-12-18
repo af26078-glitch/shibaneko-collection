@@ -79,8 +79,39 @@ src/
 投稿前に、ブラウザの中で canvas を使って画像を描き直します。これで EXIF（位置情報など）が消えます。
 長辺は約2000pxに縮め、WebP（未対応のブラウザでは JPEG）で保存します。受け付ける形式は JPEG / PNG / WebP、元ファイルは10MBまでです。
 
-## Phase 2 以降で README に追記する内容
+## Supabase（Phase 2）
 
-- Supabase の設定方法と環境変数（`.env.example` 参照）
-- 大学メールのドメインの追加方法（`allowed_email_domains` テーブル）
-- 管理者の初期付与 SQL（`admin_users` テーブル）
+`VITE_SUPABASE_URL` と `VITE_SUPABASE_ANON_KEY` を設定すると Supabase につながり、ログインが必要になります。設定しなければ、これまでどおり仮データで動きます。
+
+- ローカル：`.env.example` をコピーして `.env.local` を作り、値を入れる（`.env.local` は git に含めない）
+- GitHub Pages：`.env.prototype` に同じ 2 つを書く（anon キーは公開してよい鍵。service_role キーは絶対に書かない）
+
+DB の作成用 SQL は `supabase/migrations/`、プッシュ通知を送る Edge Function は `supabase/functions/push/` にあります。
+
+### 大学メールのドメインを追加する
+
+登録できるのは `allowed_email_domains` にあるドメインのメールアドレスだけです（空のあいだは誰も登録できません）。Supabase の **SQL Editor** で実行します。
+
+```sql
+insert into public.allowed_email_domains (domain) values ('ここに大学のドメイン');
+```
+
+### 管理者を追加する
+
+管理者は `admin_users` にいるユーザーです。アプリの画面からはなれません。対象の人が登録したあと、SQL Editor で実行します。
+
+```sql
+insert into public.admin_users (user_id)
+select id from auth.users where email = '管理者にする人のメールアドレス';
+```
+
+### プッシュ通知
+
+通知（いいね・コメント・称号・コンテストの開始）ができると、DB のトリガーが Edge Function `push` を呼び、登録された端末に Web Push を送ります。最初に一度だけ、SQL Editor で Edge Function の URL を登録します。
+
+```sql
+insert into public.app_config (key, value)
+values ('functions_url', 'https://<プロジェクトID>.supabase.co/functions/v1');
+```
+
+iPhone・iPad は、Safari の共有ボタン →「ホーム画面に追加」で追加したアプリからだけ通知を受け取れます。
