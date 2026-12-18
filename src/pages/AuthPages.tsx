@@ -21,6 +21,16 @@ function validatePassword(pw: string): string | null {
   return null;
 }
 
+/** 「パスワードを表示する」チェックボックス（入力した内容を確かめられるように） */
+function ShowPassword({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <label className={styles.showPassword}>
+      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      パスワードを表示する
+    </label>
+  );
+}
+
 /** ログインしていないときはログイン画面へ（仮データのときはそのまま通す） */
 export function RequireAuth() {
   const { user, loading, recovering } = useAuth();
@@ -75,6 +85,7 @@ export function LoginPage() {
   const from = (location.state as { from?: string } | null)?.from ?? '/';
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPw, setShowPw] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -108,7 +119,10 @@ export function LoginPage() {
       <form className={styles.form} onSubmit={submit} noValidate>
         {error && <Alert tone="error">{error}</Alert>}
         <TextField label="メールアドレス" type="email" autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-        <TextField label="パスワード" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+        <div className={styles.passwordGroup}>
+          <TextField label="パスワード" type={showPw ? 'text' : 'password'} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+          <ShowPassword checked={showPw} onChange={setShowPw} />
+        </div>
         <Button type="submit" block loading={busy} disabled={!email || !password}>
           ログイン
         </Button>
@@ -126,6 +140,7 @@ export function SignupPage() {
   const [email, setEmail] = useState('');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [showPw, setShowPw] = useState(false);
   const [errors, setErrors] = useState<{ email?: string | null; username?: string | null; password?: string | null; form?: string | null }>({});
   const [busy, setBusy] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
@@ -202,15 +217,18 @@ export function SignupPage() {
           error={errors.username}
           hint="半角英数字と「_」「.」で3〜30文字。ほかの人に表示されます"
         />
-        <TextField
-          label="パスワード"
-          type="password"
-          autoComplete="new-password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          error={errors.password}
-          hint={`${PASSWORD_MIN}文字以上で、英字と数字を混ぜてください`}
-        />
+        <div className={styles.passwordGroup}>
+          <TextField
+            label="パスワード"
+            type={showPw ? 'text' : 'password'}
+            autoComplete="new-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            error={errors.password}
+            hint={`${PASSWORD_MIN}文字以上で、英字と数字を混ぜてください`}
+          />
+          <ShowPassword checked={showPw} onChange={setShowPw} />
+        </div>
         <Button type="submit" block loading={busy} disabled={domains !== null && domains.length === 0}>
           登録して確認メールを受け取る
         </Button>
@@ -266,6 +284,7 @@ export function ResetPasswordPage() {
   const { user, loading, updatePassword } = useAuth();
   const navigate = useNavigate();
   const [password, setPassword] = useState('');
+  const [showPw, setShowPw] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -308,14 +327,17 @@ export function ResetPasswordPage() {
     <AuthShell title="新しいパスワード">
       <form className={styles.form} onSubmit={submit} noValidate>
         {error && <Alert tone="error">{error}</Alert>}
-        <TextField
-          label="新しいパスワード"
-          type="password"
-          autoComplete="new-password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          hint={`${PASSWORD_MIN}文字以上で、英字と数字を混ぜてください`}
-        />
+        <div className={styles.passwordGroup}>
+          <TextField
+            label="新しいパスワード"
+            type={showPw ? 'text' : 'password'}
+            autoComplete="new-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            hint={`${PASSWORD_MIN}文字以上で、英字と数字を混ぜてください`}
+          />
+          <ShowPassword checked={showPw} onChange={setShowPw} />
+        </div>
         <Button type="submit" block loading={busy}>
           パスワードを変更する
         </Button>

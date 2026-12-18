@@ -71,3 +71,28 @@
   place-items: center;
   min-height: 60dvh;
 }
+
+.passwordGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+/* 押しやすいよう、行全体（高さ 44px）を押せるようにする */
+.showPassword {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  align-self: flex-start;
+  min-height: 44px;
+  font-size: var(--fs-sm);
+  color: var(--color-text-sub);
+  cursor: pointer;
+}
+
+.showPassword input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--color-accent);
+}

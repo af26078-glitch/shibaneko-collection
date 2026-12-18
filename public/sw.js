@@ -18,7 +18,7 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(title, {
       body: data.body || '',
-      icon: new URL('favicon.svg', self.registration.scope).href,
+      icon: new URL('icons/icon-192.png', self.registration.scope).href,
       tag: data.tag,
       data: { url: data.url || self.registration.scope },
     }),

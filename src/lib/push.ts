@@ -157,7 +157,7 @@ export async function deliverPush(n: AppNotification): Promise<'system' | 'banne
 
   const { title, body } = notificationText(n);
   const path = notificationPath(n);
-  const icon = `${import.meta.env.BASE_URL}favicon.svg`;
+  const icon = `${import.meta.env.BASE_URL}icons/icon-192.png`;
 
   if (pushStatus() === 'granted') {
     try {
