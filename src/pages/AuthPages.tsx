@@ -8,6 +8,7 @@ import { Button } from '../components/ui/Button';
 import { Spinner } from '../components/ui/Spinner';
 import { TextField } from '../components/ui/TextField';
 import { usingSupabase } from '../lib/api';
+import { isStandalone, platform } from '../lib/install';
 import { supabase } from '../lib/api/supabase/client';
 import { toMessage } from '../lib/errors';
 import { validateUsername } from '../lib/validation';
@@ -33,9 +34,23 @@ function ShowPassword({ checked, onChange }: { checked: boolean; onChange: (v: b
 
 /** ログインしていないときはログイン画面へ（仮データのときはそのまま通す） */
 export function RequireAuth() {
-  const { user, loading, recovering } = useAuth();
+  const { user, loading, recovering, connectionError, retry } = useAuth();
   const location = useLocation();
   if (!usingSupabase) return <Outlet />;
+  // ログイン情報はあるのに通信できないときは、ログイン画面に戻さずに待つ
+  if (connectionError) {
+    return (
+      <div className={styles.loading}>
+        <div className={styles.offline}>
+          <Spinner label="接続しています…" />
+          <p className={styles.lead}>インターネットにつながると、自動で表示されます。</p>
+          <Button variant="secondary" size="sm" onClick={retry}>
+            もう一度読み込む
+          </Button>
+        </div>
+      </div>
+    );
+  }
   if (loading) {
     return (
       <div className={styles.loading}>
@@ -78,8 +93,30 @@ function useAllowedDomains(): string[] | null {
   return domains;
 }
 
+/**
+ * メールのリンクから戻ってきたときのエラー（?error_code=...）を読み、アドレスバーからは消す。
+ * 確認のリンクは 1 回しか使えないので、2 回目に開くと otp_expired になる（登録自体は終わっていることが多い）
+ */
+function useLinkError(): string | null {
+  const [message] = useState<string | null>(() => {
+    const q = new URLSearchParams(window.location.search);
+    const code = q.get('error_code');
+    if (!code && !q.get('error')) return null;
+    try {
+      const url = new URL(window.location.href);
+      ['error', 'error_code', 'error_description'].forEach((k) => url.searchParams.delete(k));
+      window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+    } catch {
+      /* 消せなくても表示は続ける */
+    }
+    if (code === 'otp_expired') return 'このメールのリンクは、もう使われたか期限が切れています。登録やメールアドレスの確認は終わっていることが多いので、そのままログインしてみてください。';
+    return 'メールのリンクを開けませんでした。もう一度ログインするか、メールを送り直してください。';
+  });
+  return message;
+}
+
 export function LoginPage() {
-  const { user, loading, signIn } = useAuth();
+  const { user, loading, connectionError, signIn } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const from = (location.state as { from?: string } | null)?.from ?? '/';
@@ -88,9 +125,22 @@ export function LoginPage() {
   const [showPw, setShowPw] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const linkError = useLinkError();
+  // iPhone のホーム画面のアプリは、Safari とはログイン状態が別（最初の 1 回だけここでログインする）
+  const iosApp = platform() === 'ios' && isStandalone();
 
   if (!usingSupabase) return <Navigate to="/" replace />;
   if (!loading && user) return <Navigate to={from} replace />;
+  // 保存されたログイン情報を確かめているあいだは、フォームを出さずに待つ
+  if (loading || connectionError) {
+    return connectionError ? (
+      <Navigate to={from} replace />
+    ) : (
+      <div className={styles.loading}>
+        <Spinner label="読み込み中…" />
+      </div>
+    );
+  }
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -117,15 +167,37 @@ export function LoginPage() {
       }
     >
       <form className={styles.form} onSubmit={submit} noValidate>
+        {linkError && !error && <Alert tone="info">{linkError}</Alert>}
+        {iosApp && !linkError && !error && (
+          <Alert tone="info">ホーム画面のアプリは、Safari とは別に最初の1回だけログインが必要です。一度ログインすれば、次からはそのまま開けます。</Alert>
+        )}
         {error && <Alert tone="error">{error}</Alert>}
-        <TextField label="メールアドレス" type="email" autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+        <TextField
+          label="メールアドレス"
+          type="email"
+          name="email"
+          autoComplete="username"
+          inputMode="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+        />
         <div className={styles.passwordGroup}>
-          <TextField label="パスワード" type={showPw ? 'text' : 'password'} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+          <TextField
+            label="パスワード"
+            type={showPw ? 'text' : 'password'}
+            name="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
           <ShowPassword checked={showPw} onChange={setShowPw} />
         </div>
         <Button type="submit" block loading={busy} disabled={!email || !password}>
           ログイン
         </Button>
+        <p className={styles.keep}>一度ログインすると、ログアウトするまでこの端末ではログインしたままになります。</p>
         <Link to="/forgot-password" className={styles.sub}>
           パスワードを忘れたとき
         </Link>
@@ -202,7 +274,8 @@ export function SignupPage() {
         <TextField
           label="芝浦工業大学のメールアドレス"
           type="email"
-          autoComplete="email"
+          name="email"
+          autoComplete="username"
           inputMode="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -211,7 +284,8 @@ export function SignupPage() {
         />
         <TextField
           label="ユーザー名"
-          autoComplete="username"
+          name="nickname"
+          autoComplete="nickname"
           value={username}
           onChange={(e) => setUsername(e.target.value)}
           error={errors.username}

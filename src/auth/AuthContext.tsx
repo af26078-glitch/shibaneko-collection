@@ -19,6 +19,10 @@ interface AuthValue {
   loading: boolean;
   /** パスワード再設定のメールから戻ってきたところ */
   recovering: boolean;
+  /** ログインはしているが、通信できずにプロフィールを読めていない */
+  connectionError: boolean;
+  /** プロフィールをすぐ読み直す */
+  retry: () => void;
   /** プロフィール更新後に最新の情報を読み直す */
   refreshUser: () => void;
   signIn: (email: string, password: string) => Promise<void>;
@@ -57,24 +61,64 @@ const throwAuth = (e: AuthError | null) => {
   if (e) throw new AppError(authMessage(e));
 };
 
+/** プロフィールを読む。見つからなければ null、通信に失敗したら例外 */
 async function loadProfile(id: string): Promise<Profile | null> {
-  const { data } = await supabase().from('profiles').select('id, username, avatar_url, bio, created_at').eq('id', id).maybeSingle();
+  const { data, error } = await supabase().from('profiles').select('id, username, avatar_url, bio, created_at').eq('id', id).maybeSingle();
+  if (error) throw error;
   if (!data) return null;
   return { id: data.id, username: data.username, avatarUrl: data.avatar_url, bio: data.bio, createdAt: data.created_at };
 }
+
+// 前回読んだプロフィールをこの端末に覚えておき、開いたときにすぐ表示する（電波が弱くてもログイン画面に戻さない）
+const PROFILE_CACHE_KEY = 'shibaneko:profile-cache';
+
+function cachedProfile(id: string): Profile | null {
+  try {
+    const raw = localStorage.getItem(PROFILE_CACHE_KEY);
+    const p = raw ? (JSON.parse(raw) as Profile) : null;
+    return p && p.id === id ? p : null;
+  } catch {
+    return null;
+  }
+}
+
+function cacheProfile(p: Profile | null) {
+  try {
+    if (p) localStorage.setItem(PROFILE_CACHE_KEY, JSON.stringify(p));
+    else localStorage.removeItem(PROFILE_CACHE_KEY);
+  } catch {
+    /* 覚えておけなくても動く */
+  }
+}
+
+/** 通信に失敗したときに読み直すまでの間隔（ミリ秒） */
+const RETRY_MS = [1000, 3000, 6000, 10000];
 
 function SupabaseAuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<Profile | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [recovering, setRecovering] = useState(false);
+  const [connectionError, setConnectionError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
+    // ログイン状態はこの端末に保存されていて、開くたびにここで読み戻される（ログアウトするまで続く）
     const { data } = supabase().auth.onAuthStateChange((event, session) => {
       if (event === 'PASSWORD_RECOVERY') setRecovering(true);
-      setUserId(session?.user.id ?? null);
-      if (!session) {
+      const id = session?.user.id ?? null;
+      setUserId(id);
+      if (!id) {
         setUser(null);
+        cacheProfile(null);
+        setConnectionError(false);
+        setLoading(false);
+        return;
+      }
+      // 前に読んだプロフィールがあれば、読み直しを待たずにすぐ使う
+      const cached = cachedProfile(id);
+      if (cached) {
+        setUser(cached);
         setLoading(false);
       }
     });
@@ -82,28 +126,52 @@ function SupabaseAuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   // ログインしている人のプロフィールを読む（onAuthStateChange の中で DB を呼ぶと固まることがあるので分ける）
+  // 通信に失敗しても、ログイン情報は残っているのでログイン画面には戻さず、少し待って読み直す
   useEffect(() => {
     if (!userId) return;
     let alive = true;
-    void loadProfile(userId).then((p) => {
-      if (!alive) return;
-      setUser(p);
-      setLoading(false);
-    });
+    let timer: number | undefined;
+    const run = (n: number) => {
+      loadProfile(userId)
+        .then((p) => {
+          if (!alive) return;
+          setUser(p);
+          cacheProfile(p);
+          setConnectionError(false);
+          setLoading(false);
+        })
+        .catch(() => {
+          if (!alive) return;
+          if (!cachedProfile(userId)) setConnectionError(true);
+          timer = window.setTimeout(() => run(n + 1), RETRY_MS[Math.min(n, RETRY_MS.length - 1)]);
+        });
+    };
+    run(0);
     return () => {
       alive = false;
+      window.clearTimeout(timer);
     };
-  }, [userId]);
+  }, [userId, attempt]);
 
   const refreshUser = useCallback(() => {
-    if (userId) void loadProfile(userId).then(setUser);
+    if (userId)
+      void loadProfile(userId)
+        .then((p) => {
+          setUser(p);
+          cacheProfile(p);
+        })
+        .catch(() => {});
   }, [userId]);
+
+  const retry = useCallback(() => setAttempt((a) => a + 1), []);
 
   const value = useMemo<AuthValue>(
     () => ({
       user,
       loading,
       recovering,
+      connectionError: connectionError && !user,
+      retry,
       refreshUser,
       async signIn(email, password) {
         const { error } = await supabase().auth.signInWithPassword({ email: email.trim(), password });
@@ -134,6 +202,7 @@ function SupabaseAuthProvider({ children }: { children: ReactNode }) {
           /* 購読を外せなくてもログアウトは続ける */
         }
         await supabase().auth.signOut();
+        cacheProfile(null);
         setRecovering(false);
       },
       async requestPasswordReset(email) {
@@ -146,7 +215,7 @@ function SupabaseAuthProvider({ children }: { children: ReactNode }) {
         setRecovering(false);
       },
     }),
-    [user, loading, recovering, refreshUser],
+    [user, loading, recovering, connectionError, retry, refreshUser],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
@@ -162,6 +231,8 @@ function MockAuthProvider({ children }: { children: ReactNode }) {
       user,
       loading: false,
       recovering: false,
+      connectionError: false,
+      retry: () => {},
       refreshUser,
       signIn: unavailable,
       signUp: unavailable,
