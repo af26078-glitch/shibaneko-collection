@@ -109,7 +109,7 @@ export function LoginPage() {
   return (
     <AuthShell
       title="ログイン"
-      lead="大学のメールアドレスで登録したアカウントでログインします。"
+      lead="芝浦工業大学のメールアドレスで登録したアカウントでログインします。"
       footer={
         <>
           はじめての方は <Link to="/signup">新規登録</Link>
@@ -156,7 +156,7 @@ export function SignupPage() {
       email: !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
         ? 'メールアドレスの形式が正しくありません。'
         : !domainOk(email)
-          ? 'このメールアドレスでは登録できません。大学のメールアドレスを使ってください。'
+          ? 'このメールアドレスでは登録できません。芝浦工業大学のメールアドレスを使ってください。'
           : null,
       username: validateUsername(username),
       password: validatePassword(password),
@@ -187,7 +187,7 @@ export function SignupPage() {
   return (
     <AuthShell
       title="新規登録"
-      lead="芝猫あつめは大学の学生向けのアプリです。大学のメールアドレスで登録してください。"
+      lead="芝猫あつめは芝浦工業大学の学生向けのアプリです。芝浦工業大学のメールアドレスで登録してください。"
       footer={
         <>
           登録済みの方は <Link to="/login">ログイン</Link>
@@ -200,7 +200,7 @@ export function SignupPage() {
         )}
         {errors.form && <Alert tone="error">{errors.form}</Alert>}
         <TextField
-          label="大学のメールアドレス"
+          label="芝浦工業大学のメールアドレス"
           type="email"
           autoComplete="email"
           inputMode="email"

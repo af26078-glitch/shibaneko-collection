@@ -44,7 +44,7 @@ function authMessage(e: AuthError | Error): string {
   if (/Email not confirmed/i.test(m)) return 'メールアドレスの確認がまだです。届いたメールのリンクを開いてください。';
   if (/already registered|already been registered/i.test(m)) return 'このメールアドレスはすでに登録されています。ログインしてください。';
   // 大学のメール以外は DB のトリガーで止めている（Supabase はこの言い方で返す）
-  if (/Database error saving new user/i.test(m)) return 'このメールアドレスでは登録できません。大学のメールアドレスを使ってください。';
+  if (/Database error saving new user/i.test(m)) return 'このメールアドレスでは登録できません。芝浦工業大学のメールアドレスを使ってください。';
   if (/Password should be at least|weak password/i.test(m)) return 'パスワードは8文字以上で、英字と数字を混ぜてください。';
   if (/sending confirmation|Email address not authorized|sending.*email/i.test(m))
     return '確認メールを送れませんでした。時間をおいてもう一度お試しください。';
