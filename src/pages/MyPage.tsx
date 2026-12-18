@@ -1,11 +1,13 @@
-import { LogIn, LogOut, RotateCcw } from 'lucide-react';
+import { LogIn, LogOut, RotateCcw, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 import { useAuth } from '../auth/AuthContext';
 import { ProfileView } from '../components/profile/ProfileView';
 import { Button } from '../components/ui/Button';
 import { Dialog } from '../components/ui/Dialog';
 import { EmptyState } from '../components/ui/EmptyState';
-import { usingSupabase } from '../lib/api';
+import { api, usingSupabase } from '../lib/api';
+import { useAsync } from '../hooks/useAsync';
+import { LinkButton } from '../components/ui/Button';
 import { resetPrototypeData } from '../lib/api/mock';
 import { toMessage } from '../lib/errors';
 import { useToast } from '../components/ui/Toast';
@@ -17,6 +19,8 @@ export function MyPage() {
   const [resetOpen, setResetOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const toast = useToast();
+  // 管理者メニューへの入口（権限そのものは DB 側で確かめる）
+  const admin = useAsync(() => (usingSupabase && user ? api.isAdmin() : Promise.resolve(false)), [user?.id]);
 
   if (!user) {
     return (
@@ -32,6 +36,11 @@ export function MyPage() {
 
       {usingSupabase ? (
         <div className={`${page.page} ${styles.reset}`}>
+          {admin.data && (
+            <LinkButton to="/admin" variant="secondary" size="sm" icon={<ShieldCheck size={15} />}>
+              管理者メニュー
+            </LinkButton>
+          )}
           <Button
             variant="secondary"
             size="sm"

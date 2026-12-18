@@ -157,6 +157,32 @@ export interface PushSubscriptionInput {
   auth: string;
 }
 
+/** 管理者が見る通報（通報された投稿・コメントの中身つき。消されていれば null） */
+export interface AdminReport {
+  id: string;
+  targetType: 'post' | 'comment';
+  targetId: string;
+  reason: string;
+  status: 'open' | 'resolved' | 'dismissed';
+  createdAt: string;
+  reporter: ProfileSummary | null;
+  /** 通報された投稿（コメントの通報なら、そのコメントがついた投稿） */
+  post: Post | null;
+  comment: Comment | null;
+}
+
+/** 管理者が猫のプロフィールを保存するときの入力 */
+export interface CatInput {
+  name: string;
+  description: string | null;
+  features: string | null;
+  personality: string | null;
+  firstRecordedOn: string | null;
+  isActive: boolean;
+  /** 新しいプロフィール写真（変えないときは null） */
+  image: Blob | null;
+}
+
 export interface ReportInput {
   targetType: 'post' | 'comment';
   targetId: string;
@@ -199,6 +225,16 @@ export interface DataApi {
    * Phase 2 では Edge Function を呼び、サーバーから Web Push を送る。
    */
   sendTestNotification(type: NotificationType): Promise<AppNotification>;
+
+  // ---- 管理者（権限は DB 側の is_admin() と RLS で確かめる。画面で隠すだけではない） ----
+  /** ログイン中のユーザーが管理者か */
+  isAdmin(): Promise<boolean>;
+  adminListReports(filter: 'open' | 'all'): Promise<AdminReport[]>;
+  adminUpdateReport(id: string, status: 'resolved' | 'dismissed'): Promise<void>;
+  /** 非表示の猫も含めた一覧 */
+  adminListCats(): Promise<Cat[]>;
+  /** id が null なら新しく追加する */
+  adminSaveCat(id: string | null, input: CatInput): Promise<Cat>;
 
   /** サーバーからプッシュ通知を送る実装か（false＝アプリを開いているあいだだけ、この端末で出す） */
   readonly serverPush: boolean;

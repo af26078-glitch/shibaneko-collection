@@ -99,7 +99,7 @@ insert into public.allowed_email_domains (domain) values ('ここに大学のド
 
 ### 管理者を追加する
 
-管理者は `admin_users` にいるユーザーです。アプリの画面からはなれません。対象の人が登録したあと、SQL Editor で実行します。
+管理者は `admin_users` にいるユーザーです。アプリの画面からはなれません。管理者になると、マイページに「管理者メニュー」が出て、通報の確認・対応と猫のプロフィールの編集ができます。対象の人が登録したあと、SQL Editor で実行します。
 
 ```sql
 insert into public.admin_users (user_id)

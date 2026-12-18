@@ -3,6 +3,7 @@ import { BrowserRouter, HashRouter, Navigate, Route, Routes, useLocation } from 
 import { AuthProvider } from './auth/AuthContext';
 import { AppLayout } from './components/layout/AppLayout';
 import { ToastProvider } from './components/ui/Toast';
+import { AdminPage } from './pages/AdminPage';
 import { AlbumPage } from './pages/AlbumPage';
 import { ForgotPasswordPage, LoginPage, RequireAuth, ResetPasswordPage, SignupPage } from './pages/AuthPages';
 import { BadgesPage } from './pages/BadgesPage';
@@ -65,6 +66,7 @@ export function App() {
                 <Route path="post" element={<PostCreatePage />} />
                 <Route path="me" element={<MyPage />} />
                 <Route path="me/edit" element={<EditProfilePage />} />
+              <Route path="admin" element={<AdminPage />} />
                 <Route path="cats" element={<CatBookPage />} />
                 <Route path="cats/:id" element={<CatProfilePage />} />
                 <Route path="album" element={<AlbumPage />} />

@@ -346,6 +346,23 @@ export const mockApi: DataApi = {
     return clone(n);
   },
 
+  // 仮データでは管理者の機能は使わない（Supabase 版だけ）
+  async isAdmin() {
+    return false;
+  },
+  async adminListReports() {
+    return [];
+  },
+  async adminUpdateReport() {
+    throw new AppError('プロトタイプ（仮データ）では使えません。');
+  },
+  async adminListCats() {
+    return [];
+  },
+  async adminSaveCat() {
+    throw new AppError('プロトタイプ（仮データ）では使えません。');
+  },
+
   // 仮データでは、サーバーからのプッシュ通知はない（アプリを開いているあいだ、この端末で出す）
   serverPush: false,
   async getPushPublicKey() {

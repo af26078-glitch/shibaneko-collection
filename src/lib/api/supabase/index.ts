@@ -9,6 +9,7 @@ import { announceServerNotification, pushRegistration } from '../../push';
 import { validateBio, validateCaption, validateComment, validateTakenOn, validateUsername } from '../../validation';
 import { PAGE_SIZE } from '../types';
 import type {
+  AdminReport,
   AppNotification,
   Badge,
   Cat,
@@ -449,6 +450,114 @@ export const supabaseApi: DataApi = {
     // プッシュ通知はサーバーから届く。この端末で受け取れないときは画面の上に出す
     void announceServerNotification(n, await deviceSubscribed());
     return n;
+  },
+
+  async isAdmin() {
+    const { data, error } = await supabase().rpc('is_admin');
+    if (error) return false;
+    return data === true;
+  },
+
+  async adminListReports(filter) {
+    let q = supabase()
+      .from('reports')
+      .select('id, target_type, target_id, reason, status, created_at, reporter:profiles!reports_reporter_id_fkey(id, username, avatar_url)')
+      .order('created_at', { ascending: false })
+      .limit(200);
+    if (filter === 'open') q = q.eq('status', 'open');
+    const { data, error } = await q;
+    if (error) fail(error, '通報を読み込めませんでした。');
+    const rows = data as unknown as {
+      id: string;
+      target_type: 'post' | 'comment';
+      target_id: string;
+      reason: string;
+      status: AdminReport['status'];
+      created_at: string;
+      reporter: Pick<ProfileRow, 'id' | 'username' | 'avatar_url'> | null;
+    }[];
+    // 通報された投稿・コメントの中身をまとめて読む（消されていれば見つからない）
+    const commentIds = rows.filter((r) => r.target_type === 'comment').map((r) => r.target_id);
+    const comments = new Map<string, Comment>();
+    if (commentIds.length > 0) {
+      const { data: cs, error: e2 } = await supabase().from('comments').select(COMMENT_SELECT).in('id', commentIds);
+      if (e2) fail(e2);
+      for (const c of (cs as unknown as CommentRow[]).map(toComment)) comments.set(c.id, c);
+    }
+    const postIds = [
+      ...new Set([
+        ...rows.filter((r) => r.target_type === 'post').map((r) => r.target_id),
+        ...[...comments.values()].map((c) => c.postId),
+      ]),
+    ];
+    const posts = new Map<string, Post>();
+    if (postIds.length > 0) {
+      const { data: ps, error: e3 } = await supabase().from('post_feed').select('*').in('id', postIds);
+      if (e3) fail(e3);
+      for (const p of (ps as FeedRow[]).map(toPost)) posts.set(p.id, p);
+    }
+    return rows.map((r) => {
+      const comment = r.target_type === 'comment' ? (comments.get(r.target_id) ?? null) : null;
+      const postId = r.target_type === 'post' ? r.target_id : comment?.postId;
+      return {
+        id: r.id,
+        targetType: r.target_type,
+        targetId: r.target_id,
+        reason: r.reason,
+        status: r.status,
+        createdAt: r.created_at,
+        reporter: r.reporter ? toSummary(r.reporter) : null,
+        post: postId ? (posts.get(postId) ?? null) : null,
+        comment,
+      };
+    });
+  },
+
+  async adminUpdateReport(id, status) {
+    const { data, error } = await supabase().from('reports').update({ status }).eq('id', id).select('id');
+    if (error) fail(error, '通報の状態を変えられませんでした。');
+    if (!data || data.length === 0) throw new AppError('この操作をする権限がありません。');
+  },
+
+  async adminListCats() {
+    const { data, error } = await supabase().from('cats').select('*').order('created_at');
+    if (error) fail(error);
+    return (data as CatRow[]).map(toCat);
+  },
+
+  async adminSaveCat(id, input) {
+    const name = input.name.trim();
+    if (!name) throw new AppError('名前を入力してください。');
+    if ([...name].length > 30) throw new AppError('名前は30文字以内にしてください。');
+    const clean = (v: string | null, max: number, label: string) => {
+      const t = (v ?? '').trim();
+      if ([...t].length > max) throw new AppError(`${label}は${max}文字以内にしてください。`);
+      return t || null;
+    };
+    const row: Record<string, unknown> = {
+      name,
+      description: clean(input.description, 1000, '紹介文'),
+      features: clean(input.features, 500, '見た目の特徴'),
+      personality: clean(input.personality, 500, '性格'),
+      first_recorded_on: input.firstRecordedOn || null,
+      is_active: input.isActive,
+    };
+    let uploaded: string | null = null;
+    if (input.image) {
+      uploaded = `${crypto.randomUUID()}.${extOf(input.image)}`;
+      const up = await supabase().storage.from('cat-images').upload(uploaded, input.image, { contentType: input.image.type });
+      if (up.error) fail({ message: up.error.message }, '写真をアップロードできませんでした。');
+      row.main_image_url = publicUrl('cat-images', uploaded);
+    }
+    const res = id
+      ? await supabase().from('cats').update(row).eq('id', id).select('*')
+      : await supabase().from('cats').insert(row).select('*');
+    if (res.error || !res.data || res.data.length === 0) {
+      if (uploaded) await supabase().storage.from('cat-images').remove([uploaded]);
+      if (res.error) fail(res.error, '保存できませんでした。');
+      throw new AppError('この操作をする権限がありません。');
+    }
+    return toCat(res.data[0] as CatRow);
   },
 
   serverPush: true,

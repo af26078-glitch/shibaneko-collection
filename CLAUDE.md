@@ -53,6 +53,7 @@
 - [ ] Phase 2：基本機能（Supabase、認証、投稿、いいね、コメント、お気に入り）
   - 実装（2026-12-19）：DB は `supabase/migrations/`（Supabase に適用した順。ファイル名の番号はサーバー側のバージョンと同じ）（全テーブル RLS、閲覧もログイン必須、通知はトリガーだけが作る）。データ層は `src/lib/api/supabase`、`VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY` があれば Supabase 版、なければ mock。認証は `src/auth/AuthContext.tsx`（PKCE。メールのリンクは `?code=` で戻るので # の画面切り替えとぶつからない）と `src/pages/AuthPages.tsx`（/login /signup /forgot-password /reset-password）。投稿を消したときの画像はアプリが Storage API で消す（SQL からは消せない）
   - ログイン状態の保持（2026-12-19）：セッションは supabase-js が localStorage に保存し、ログアウトするまで続く。前回読んだプロフィールを `shibaneko:profile-cache` に覚えて、開いたときにすぐ表示する。セッションがあるのにプロフィールを読めない（通信できない）ときは、ログイン画面に戻さず「接続しています…」を出して自動で読み直す。iPhone はホーム画面のアプリと Safari でログイン状態が別（最初の 1 回だけ両方でログインが要る）
+  - 管理者メニュー `/admin`（2026-12-19）：通報の確認（投稿・コメントの削除、対応済み・問題なし）と、猫のプロフィールの追加・編集・非表示・写真（Storage の `cat-images`、管理者だけが書ける）。入口はマイページ（管理者のときだけ表示）。権限は DB の `is_admin()` と RLS で確かめる。写真企画の作成・編集・終了は Phase 3 でここに足す
   - プッシュ通知の送信は Edge Function `push`（`supabase/functions/push`、verify_jwt=false）。VAPID 鍵は最初の GET で作って `push_keys` に保存（service_role だけが読める）。文面は `supabase/functions/_shared/notification-text.ts` をアプリと共通で使う。トリガーは `app_config.functions_url` があるときだけ pg_net で呼ぶ
 - [ ] Phase 3：参加型機能（コンテスト、投票、テーマ企画）
 - [ ] Phase 4：継続利用機能（称号、振り返り、人気写真）
