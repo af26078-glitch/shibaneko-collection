@@ -14,6 +14,7 @@
  */
 import { buildNotificationPath, buildNotificationText } from '../../supabase/functions/_shared/notification-text.ts';
 import type { AppNotification, NotificationPreferences, NotificationType } from './api/types';
+import { isStandalone, platform } from './install';
 
 export const NOTIFICATION_TYPES: { type: NotificationType; label: string; example: string }[] = [
   { type: 'comment', label: 'コメント', example: '〇〇さんがコメントしました' },
@@ -86,17 +87,9 @@ function isEmbedded(): boolean {
   }
 }
 
-function isIos(): boolean {
-  return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-}
-
-function isStandalone(): boolean {
-  return window.matchMedia?.('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true;
-}
-
 export function pushStatus(): PushStatus {
   if (isEmbedded()) return 'embedded';
-  if (!('Notification' in window)) return isIos() && !isStandalone() ? 'ios-needs-install' : 'unsupported';
+  if (!('Notification' in window)) return platform() === 'ios' && !isStandalone() ? 'ios-needs-install' : 'unsupported';
   return Notification.permission;
 }
 

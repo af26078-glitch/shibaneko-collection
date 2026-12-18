@@ -1,16 +1,16 @@
-import { LogIn, LogOut, RotateCcw } from "lucide-react";
-import { useState } from "react";
-import { useAuth } from "../auth/AuthContext";
-import { ProfileView } from "../components/profile/ProfileView";
-import { Button } from "../components/ui/Button";
-import { Dialog } from "../components/ui/Dialog";
-import { EmptyState } from "../components/ui/EmptyState";
-import { usingSupabase } from "../lib/api";
-import { resetPrototypeData } from "../lib/api/mock";
-import { toMessage } from "../lib/errors";
-import { useToast } from "../components/ui/Toast";
-import page from "./Page.module.css";
-import styles from "./MyPage.module.css";
+import { LogIn, LogOut, RotateCcw } from 'lucide-react';
+import { useState } from 'react';
+import { useAuth } from '../auth/AuthContext';
+import { ProfileView } from '../components/profile/ProfileView';
+import { Button } from '../components/ui/Button';
+import { Dialog } from '../components/ui/Dialog';
+import { EmptyState } from '../components/ui/EmptyState';
+import { usingSupabase } from '../lib/api';
+import { resetPrototypeData } from '../lib/api/mock';
+import { toMessage } from '../lib/errors';
+import { useToast } from '../components/ui/Toast';
+import page from './Page.module.css';
+import styles from './MyPage.module.css';
 
 export function MyPage() {
   const { user, signOut } = useAuth();
@@ -21,11 +21,7 @@ export function MyPage() {
   if (!user) {
     return (
       <div className={page.page}>
-        <EmptyState
-          icon={LogIn}
-          title="ログインが必要です"
-          description="マイページを見るにはログインしてください。"
-        />
+        <EmptyState icon={LogIn} title="ログインが必要です" description="マイページを見るにはログインしてください。" />
       </div>
     );
   }
@@ -46,7 +42,7 @@ export function MyPage() {
               try {
                 await signOut();
               } catch (e) {
-                toast(toMessage(e), "error");
+                toast(toMessage(e), 'error');
                 setSigningOut(false);
               }
             }}
@@ -57,15 +53,8 @@ export function MyPage() {
       ) : (
         /* プロトタイプ専用：この端末に保存したデータを消す */
         <div className={`${page.page} ${styles.reset}`}>
-          <p className={styles.resetText}>
-            プロトタイプのデータは、この端末の中だけに保存されています。
-          </p>
-          <Button
-            variant="secondary"
-            size="sm"
-            icon={<RotateCcw size={15} />}
-            onClick={() => setResetOpen(true)}
-          >
+          <p className={styles.resetText}>プロトタイプのデータは、この端末の中だけに保存されています。</p>
+          <Button variant="secondary" size="sm" icon={<RotateCcw size={15} />} onClick={() => setResetOpen(true)}>
             データをリセット
           </Button>
         </div>
