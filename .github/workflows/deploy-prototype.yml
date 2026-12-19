@@ -1,5 +1,5 @@
 # main に変更を送るたびに、スマホ用プロトタイプをビルドして GitHub Pages に公開する。
-# 公開先：https://af26078-glitch.github.io/shibaneko-collection/
+# 公開先：https://shibaneko-app.github.io/shibaneko-collection/
 # 事前に、リポジトリの Settings → Pages → Source を「GitHub Actions」にしておく必要がある。
 name: プロトタイプを GitHub Pages に公開
 
