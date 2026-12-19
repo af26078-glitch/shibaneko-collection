@@ -70,7 +70,7 @@ async function send(notificationId: string): Promise<{ sent: number; removed: nu
 
   const keys = await vapidKeys();
   // 送り主（subject）は実在する URL にする。Apple はダミーのアドレス（.invalid など）だと 403 で断る
-  webpush.setVapidDetails(Deno.env.get('VAPID_SUBJECT') ?? 'https://af26078-glitch.github.io/shibaneko-collection/', keys.publicKey, keys.privateKey);
+  webpush.setVapidDetails(Deno.env.get('VAPID_SUBJECT') ?? 'https://shibaneko-app.github.io/shibaneko-collection/', keys.publicKey, keys.privateKey);
 
   let sent = 0;
   const gone: string[] = [];
