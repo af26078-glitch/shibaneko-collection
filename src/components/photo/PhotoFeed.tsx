@@ -8,14 +8,15 @@ import { EmptyState } from '../ui/EmptyState';
 import { Spinner } from '../ui/Spinner';
 import { FeedList } from './FeedCard';
 import { MasonryGrid, MasonrySkeleton } from './MasonryGrid';
+import { PhotoTiles } from './PhotoTiles';
 import styles from './PhotoFeed.module.css';
 
 interface Props extends Omit<ListPostsParams, 'cursor' | 'limit'> {
   /** 0件のときに表示する内容 */
   empty: ReactNode;
   showDates?: boolean;
-  /** masonry：タイル状（初期値） / cards：写真を大きく見せる1列のカード */
-  layout?: 'masonry' | 'cards';
+  /** masonry：タイル状（初期値） / cards：写真を大きく見せる1列のカード / tiles：正方形を3列（プロフィール） */
+  layout?: 'masonry' | 'cards' | 'tiles';
 }
 
 /** 写真一覧（読み込み中・0件・エラー・無限スクロールを含む） */
@@ -53,7 +54,7 @@ export function PhotoFeed({ empty, showDates, layout = 'masonry', ...filters }: 
 
   return (
     <>
-      {layout === 'cards' ? <FeedList posts={posts} /> : <MasonryGrid posts={posts} showDates={showDates} />}
+      {layout === 'cards' ? <FeedList posts={posts} /> : layout === 'tiles' ? <PhotoTiles posts={posts} /> : <MasonryGrid posts={posts} showDates={showDates} />}
       <div ref={sentinel} className={styles.footer}>
         {loading && <Spinner label="読み込み中…" />}
         {error && (

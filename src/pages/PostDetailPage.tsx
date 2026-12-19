@@ -1,4 +1,4 @@
-import { ArrowLeft, Flag, ImageOff, Map as MapIcon, MessageCircle, RefreshCw, Trash2 } from 'lucide-react';
+import { ArrowLeft, Flag, ImageOff, Map as MapIcon, RefreshCw, Trash2 } from 'lucide-react';
 import { findArea } from '../lib/areas';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -18,6 +18,7 @@ import { useToast } from '../components/ui/Toast';
 import { useAsync } from '../hooks/useAsync';
 import { api } from '../lib/api';
 import { toMessage } from '../lib/errors';
+import { CatIcon } from '../components/ui/CatIcon';
 import page from './Page.module.css';
 import styles from './PostDetailPage.module.css';
 
@@ -123,15 +124,15 @@ export function PostDetailPage() {
               count={post.likeCount}
               onChange={(likedByMe, likeCount) => setPost((p) => (p ? { ...p, likedByMe, likeCount } : p))}
             />
+            <span className={styles.commentStat} aria-label={`コメント${post.commentCount}件`}>
+              <CatIcon name="chatEars" size={22} /> {post.commentCount}
+            </span>
+            <span className={styles.spacer} />
             <FavoriteButton
               postId={post.id}
               favorited={post.favoritedByMe}
               onChange={(favoritedByMe) => setPost((p) => (p ? { ...p, favoritedByMe } : p))}
             />
-            <span className={styles.commentStat} aria-label={`コメント${post.commentCount}件`}>
-              <MessageCircle size={18} aria-hidden /> {post.commentCount}
-            </span>
-            <span className={styles.spacer} />
             {isOwner ? (
               <Button variant="ghost" size="sm" icon={<Trash2 size={15} />} onClick={() => setDeleteOpen(true)}>
                 削除

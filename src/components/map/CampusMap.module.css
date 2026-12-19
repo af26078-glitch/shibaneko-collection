@@ -1,0 +1,192 @@
+/* スマホでは画面の横幅いっぱい（左右の余白まで使う）、広い画面では 640px までにとどめる */
+.map {
+  position: relative;
+  margin: var(--space-3) calc(var(--space-4) * -1) 0;
+  overflow: hidden;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  background: #efebe1; /* 地図の画像の地の色 */
+}
+
+.surface {
+  position: relative;
+  aspect-ratio: 5 / 4;
+  overflow: hidden;
+  cursor: grab;
+  /* 最初の大きさでは、縦のスワイプはページのスクロールに使う */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.zoomed {
+  touch-action: none;
+}
+
+.dragging,
+.dragging * {
+  cursor: grabbing !important;
+}
+
+@media (min-width: 640px) {
+  .map {
+    max-width: 640px;
+    margin-left: 0;
+    margin-right: 0;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+  }
+
+  .surface {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+.image {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  transform-origin: 0 0;
+  pointer-events: none;
+  /* 元の画像の上と左の端にある細い線を隠す */
+  clip-path: inset(6px 0 0 5px);
+}
+
+.areas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* ふだんは地図と足あとだけを見せ、範囲は触れたとき・選んだときだけ出す */
+.area {
+  cursor: pointer;
+  fill: var(--color-accent);
+  fill-opacity: 0;
+  stroke: var(--color-accent);
+  stroke-width: 2;
+  stroke-opacity: 0;
+  vector-effect: non-scaling-stroke;
+  transition:
+    fill-opacity var(--duration) var(--ease),
+    stroke-opacity var(--duration) var(--ease);
+}
+
+@media (hover: hover) {
+  .area:hover {
+    fill-opacity: 0.1;
+    stroke-opacity: 0.6;
+  }
+}
+
+.areaSelected,
+.areaSelected:hover {
+  fill-opacity: 0.16;
+  stroke-opacity: 1;
+}
+
+/* 押せる範囲は、いちばん手前の足あとと枚数のまわり。後ろの足あとは飾りなので、はみ出してよい */
+.marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  cursor: pointer;
+}
+
+.markerSelected {
+  z-index: 1;
+}
+
+/* 最初の表示で足あとがない左上に置く（右下はバス乗り場 A・B と重なる） */
+.controls {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 2;
+  overflow: hidden;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.controls button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  touch-action: manipulation;
+}
+
+.controls button + button {
+  border-top: 1px solid var(--color-border);
+}
+
+.controls button:hover:not(:disabled) {
+  background: var(--color-muted);
+}
+
+.controls button:focus-visible {
+  outline-offset: -3px;
+}
+
+.controls button:disabled {
+  color: var(--color-border-strong);
+  cursor: default;
+}
+
+.controls .locateOn {
+  color: var(--color-accent);
+}
+
+/* 現在地（足あとと見分けられるように、黒い丸）と、お知らせから開いた目撃地点 */
+.me,
+.sighting {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.me {
+  z-index: 2;
+}
+
+.meDot {
+  grid-area: 1 / 1;
+  width: 18px;
+  height: 18px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--color-text);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+
+.meHalo {
+  grid-area: 1 / 1;
+  border: 1px solid rgba(26, 26, 26, 0.35);
+  border-radius: 50%;
+  background: rgba(26, 26, 26, 0.1);
+}
+
+.sighting {
+  z-index: 1;
+  width: 44px;
+  height: 44px;
+  border: 3px solid var(--color-accent);
+  border-radius: 50%;
+  background: var(--color-surface);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}

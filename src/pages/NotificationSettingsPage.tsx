@@ -1,6 +1,6 @@
-import { ArrowLeft, BellRing, Send } from 'lucide-react';
+import { BellRing, Send } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { Alert } from '../components/ui/Alert';
 import { Button } from '../components/ui/Button';
 import { useToast } from '../components/ui/Toast';
@@ -15,6 +15,8 @@ import {
 } from '../lib/push';
 import { enablePush, isPushSubscribed } from '../lib/pushSubscription';
 import type { PushSettings, PushStatus } from '../lib/push';
+import { NearbySettingsCard } from '../nearby/NearbySettingsCard';
+import { PageHeader } from '../components/layout/PageHeader';
 import page from './Page.module.css';
 import styles from './NotificationSettingsPage.module.css';
 
@@ -56,6 +58,7 @@ function StatusNote({ status, subscribed }: { status: PushStatus; subscribed: bo
 }
 
 export function NotificationSettingsPage() {
+  const navigate = useNavigate();
   const [status, setStatus] = useState<PushStatus>(() => pushStatus());
   const [settings, setSettings] = useState<PushSettings>(() => loadPushSettings());
   const [asking, setAsking] = useState(false);
@@ -120,12 +123,9 @@ export function NotificationSettingsPage() {
 
   return (
     <div className={`${page.page} ${page.narrow}`}>
-      <Link to="/notifications" className={styles.back}>
-        <ArrowLeft size={16} aria-hidden />
-        通知
-      </Link>
-      <p className={page.eyebrow}>SETTINGS</p>
-      <h1 className={page.title}>通知の設定</h1>
+      <PageHeader title="通知の設定" back={{ label: '通知に戻る', onClick: () => navigate('/notifications') }} />
+
+      <NearbySettingsCard />
 
       <section className={styles.card}>
         <h2 className={styles.heading}>プッシュ通知</h2>

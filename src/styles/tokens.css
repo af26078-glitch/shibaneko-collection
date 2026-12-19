@@ -1,44 +1,43 @@
 /* デザイントークン。画面ごとに値を直書きせず、ここの変数を使う。 */
 :root {
-  /* ベース（紙のような温かいオフホワイト） */
-  --color-bg: #fbf9f6;
+  /* ベース（Figma「改善版 v2」：白とグレーだけ） */
+  --color-bg: #ffffff;
   --color-surface: #ffffff;
-  --color-beige: #f3ece2;
-  --color-beige-deep: #e8dccb;
-  --color-border: #ebe4d9;
-  --color-border-strong: #d9cfc0;
+  --color-muted: #f5f5f5;
+  --color-muted-deep: #e5e5e5;
+  --color-border: #e5e5e5;
+  --color-border-strong: #cccccc;
 
   /* 文字 */
-  --color-text: #2a2724;
-  --color-text-sub: #6e675f;
-  --color-text-faint: #a0988d;
+  --color-text: #1a1a1a;
+  --color-text-sub: #666666;
+  --color-text-faint: #999999;
   --color-text-inverse: #ffffff;
 
-  /* アクセント（落ち着いたオレンジ） */
-  --color-accent: #c8742e;
-  --color-accent-hover: #b06325;
-  --color-accent-soft: #f8ebdd;
-  --color-accent-text: #9a5420;
+  /* 差し色は緑の1色だけ。「今いる場所・新しい・選択中」にだけ使う */
+  --color-accent: #2f8f5b;
+  --color-accent-soft: #eaf4ee;
+  --color-accent-text: #26774b;
 
   /* 状態 */
-  --color-like: #d4573f;
   --color-danger: #c4453a;
   --color-danger-soft: #fbeceb;
-  --color-success: #3f8a5c;
-  --color-success-soft: #e8f3ec;
-  --color-info-soft: #eef1f5;
+  --color-success: #26774b;
+  --color-success-soft: #eaf4ee;
+  --color-info-soft: #f5f5f5;
 
   /* 文字 */
-  --font-sans: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', 'Yu Gothic', Meiryo,
+  --font-sans: 'Noto Sans JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Yu Gothic', Meiryo,
     system-ui, sans-serif;
-  --font-display: 'Avenir Next', 'Segoe UI', 'Helvetica Neue', var(--font-sans);
+  --font-display: var(--font-sans);
 
+  --fs-2xs: 0.6875rem;
   --fs-xs: 0.75rem;
   --fs-sm: 0.8125rem;
   --fs-md: 0.9375rem;
-  --fs-lg: 1.125rem;
-  --fs-xl: 1.375rem;
-  --fs-2xl: 1.75rem;
+  --fs-lg: 1.0625rem;
+  --fs-xl: 1.25rem;
+  --fs-2xl: 1.5rem;
 
   /* 余白（4px 基準） */
   --space-1: 4px;
@@ -58,12 +57,12 @@
   --radius-full: 999px;
 
   /* 影（控えめ） */
-  --shadow-sm: 0 1px 2px rgba(42, 39, 36, 0.06);
-  --shadow-md: 0 6px 20px rgba(42, 39, 36, 0.08);
+  --shadow-sm: 0 1px 2px rgba(26, 26, 26, 0.06);
+  --shadow-md: 0 6px 20px rgba(26, 26, 26, 0.08);
 
   /* レイアウト */
   --header-h: 56px;
-  --bottom-nav-h: 64px;
+  --bottom-nav-h: 57px;
   --sidebar-w: 236px;
   --content-max: 1360px;
 

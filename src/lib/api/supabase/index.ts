@@ -5,6 +5,7 @@
 import type { PostgrestError } from '@supabase/supabase-js';
 import type { AreaSummary } from '../../areas';
 import { AppError } from '../../errors';
+import { DEFAULT_NEARBY_RADIUS, NEARBY_RADII } from '../../geo';
 import { announceServerNotification, pushRegistration } from '../../push';
 import { validateBio, validateCaption, validateComment, validateTakenOn, validateUsername } from '../../validation';
 import { PAGE_SIZE } from '../types';
@@ -270,6 +271,7 @@ export const supabaseApi: DataApi = {
         caption: input.caption.trim(),
         taken_on: input.takenOn,
         area_id: input.areaId,
+        ...(input.location && { latitude: input.location.latitude, longitude: input.location.longitude }),
       })
       .select('id')
       .single();
@@ -359,6 +361,12 @@ export const supabaseApi: DataApi = {
     const { count, error } = await supabase().from('posts').select('id', { count: 'exact', head: true }).eq('user_id', userId);
     if (error) fail(error);
     return count ?? 0;
+  },
+
+  async countLikesReceived(userId) {
+    const { data, error } = await supabase().from('post_feed').select('like_count').eq('user_id', userId);
+    if (error) fail(error);
+    return ((data ?? []) as { like_count: number }[]).reduce((sum, p) => sum + p.like_count, 0);
   },
 
   async updateProfile({ username, bio, avatar }) {
@@ -597,6 +605,54 @@ export const supabaseApi: DataApi = {
     const me = await myId();
     const { error } = await supabase().from('notification_preferences').update(prefs).eq('user_id', me);
     if (error) fail(error, '設定を保存できませんでした。');
+  },
+
+  async listRecentSightings() {
+    const { data, error } = await supabase().rpc('recent_sightings');
+    if (error) fail(error);
+    return (data as { post_id: string; user_id: string; cat_name: string | null; latitude: number; longitude: number; created_at: string }[]).map((r) => ({
+      postId: r.post_id,
+      userId: r.user_id,
+      catName: r.cat_name,
+      latitude: r.latitude,
+      longitude: r.longitude,
+      createdAt: r.created_at,
+    }));
+  },
+
+  async getNearbySettings() {
+    const me = await myId();
+    const { data, error } = await supabase()
+      .from('notification_preferences')
+      .select('location_enabled, nearby_enabled, nearby_radius')
+      .eq('user_id', me)
+      .maybeSingle();
+    if (error) fail(error, '近くの猫のお知らせの設定を読み込めませんでした。');
+    return {
+      locationEnabled: data?.location_enabled ?? false,
+      nearbyEnabled: data?.nearby_enabled ?? false,
+      radius: NEARBY_RADII.find((r) => r === data?.nearby_radius) ?? DEFAULT_NEARBY_RADIUS,
+    };
+  },
+
+  async updateNearbySettings({ locationEnabled, nearbyEnabled, radius }) {
+    const me = await myId();
+    const { error } = await supabase()
+      .from('notification_preferences')
+      .update({ location_enabled: locationEnabled, nearby_enabled: nearbyEnabled, nearby_radius: radius })
+      .eq('user_id', me);
+    if (error) fail(error, '設定を保存できませんでした。');
+  },
+
+  async claimNearbyNotification(postId) {
+    const me = await myId();
+    // すでに記録があれば何も追加されず、空の結果が返る
+    const { data, error } = await supabase()
+      .from('nearby_notifications')
+      .upsert({ user_id: me, post_id: postId }, { onConflict: 'user_id,post_id', ignoreDuplicates: true })
+      .select('id');
+    if (error) fail(error);
+    return (data ?? []).length > 0;
   },
 
   async listContests() {

@@ -4,6 +4,7 @@
  * 画面側は DataApi だけを使い、mock / Supabase の違いを意識しない。
  */
 import type { AreaSummary } from '../areas';
+import type { LatLng, NearbyRadius } from '../geo';
 
 export interface Profile {
   id: string;
@@ -47,7 +48,7 @@ export interface Post {
   caption: string;
   /** 撮影日（YYYY-MM-DD、任意） */
   takenOn: string | null;
-  /** 大まかなエリア（任意）。正確な地点・座標は持たない */
+  /** 大まかなエリア（任意）。場所つきの投稿でも、座標はここには出ない（Sighting だけ） */
   areaId: string | null;
   /** 投稿日時（自動） */
   createdAt: string;
@@ -147,6 +148,25 @@ export interface NewPostInput {
   caption: string;
   takenOn: string | null;
   areaId: string | null;
+  /** 見かけた場所。投稿する人が「今いる場所も記録する」をオンにしたときだけ入る */
+  location: LatLng | null;
+}
+
+/** 場所つきの最近の目撃投稿（投稿から1時間だけ読める） */
+export interface Sighting extends LatLng {
+  postId: string;
+  userId: string;
+  catName: string | null;
+  createdAt: string;
+}
+
+/** 近くの猫のお知らせの設定（ユーザーごと） */
+export interface NearbySettings {
+  /** 現在地を使うか */
+  locationEnabled: boolean;
+  /** 近くの猫を知らせるか（オンのときは locationEnabled もオン） */
+  nearbyEnabled: boolean;
+  radius: NearbyRadius;
 }
 
 export type NotificationPreferences = Record<NotificationType, boolean>;
@@ -211,6 +231,8 @@ export interface DataApi {
 
   getProfileByUsername(username: string): Promise<Profile | null>;
   countPostsByUser(userId: string): Promise<number>;
+  /** そのユーザーの写真についた「いいね」の合計 */
+  countLikesReceived(userId: string): Promise<number>;
   updateProfile(patch: { username: string; bio: string; avatar?: Blob | null }): Promise<Profile>;
 
   listBadges(): Promise<Badge[]>;
@@ -246,6 +268,14 @@ export interface DataApi {
   /** 通知の種類ごとのオン・オフ */
   getNotificationPreferences(): Promise<NotificationPreferences>;
   updateNotificationPreferences(prefs: NotificationPreferences): Promise<void>;
+
+  // ---- 近くの猫のお知らせ（距離の計算は端末の中で行い、利用者の現在地はサーバーに送らない） ----
+  /** 1時間以内に投稿された、場所つきの目撃投稿 */
+  listRecentSightings(): Promise<Sighting[]>;
+  getNearbySettings(): Promise<NearbySettings>;
+  updateNearbySettings(settings: NearbySettings): Promise<void>;
+  /** この投稿を知らせたと記録する。はじめてなら true、すでに知らせていれば false（ほかの端末・タブも含む） */
+  claimNearbyNotification(postId: string): Promise<boolean>;
 
   listContests(): Promise<ContestSummary[]>;
   listJoinedContests(userId: string): Promise<ContestSummary[]>;

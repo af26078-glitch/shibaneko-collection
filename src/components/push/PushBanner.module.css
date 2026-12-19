@@ -18,7 +18,7 @@
   border: 1px solid var(--color-border);
   border-radius: 18px;
   background: rgba(255, 255, 255, 0.97);
-  box-shadow: 0 8px 28px rgba(42, 39, 36, 0.18);
+  box-shadow: 0 8px 28px rgba(26, 26, 26, 0.18);
   pointer-events: auto;
   animation: drop 260ms var(--ease) both;
 }
@@ -70,7 +70,7 @@
 
 .title {
   font-size: var(--fs-sm);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.4;
 }
 

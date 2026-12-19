@@ -4,6 +4,11 @@
   gap: 10px;
 }
 
+.mark {
+  flex: none;
+  border-radius: 10px;
+}
+
 .text {
   display: flex;
   flex-direction: column;
@@ -12,7 +17,7 @@
 
 .ja {
   font-size: 17px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.08em;
 }
 
@@ -21,5 +26,5 @@
   font-size: 8.5px;
   font-weight: 700;
   letter-spacing: 0.22em;
-  color: var(--color-accent-text);
+  color: var(--color-text-faint);
 }

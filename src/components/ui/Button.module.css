@@ -5,7 +5,7 @@
   gap: var(--space-2);
   border: 1px solid transparent;
   border-radius: var(--radius-full);
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1;
   white-space: nowrap;
   user-select: none;
@@ -32,12 +32,12 @@
 }
 
 .md {
-  height: 42px;
+  height: 40px;
   padding: 0 var(--space-5);
 }
 
 .lg {
-  height: 50px;
+  height: 48px;
   padding: 0 var(--space-6);
 }
 
@@ -47,12 +47,12 @@
 }
 
 .iconOnly.md {
-  width: 42px;
+  width: 40px;
   padding: 0;
 }
 
 .iconOnly.lg {
-  width: 50px;
+  width: 48px;
   padding: 0;
 }
 
@@ -67,7 +67,7 @@
 }
 
 .primary:hover:not(:disabled) {
-  background: #45403a;
+  background: #333333;
 }
 
 .secondary {
@@ -76,7 +76,7 @@
 }
 
 .secondary:hover:not(:disabled) {
-  background: var(--color-beige);
+  background: var(--color-muted);
 }
 
 .ghost {
@@ -84,7 +84,7 @@
 }
 
 .ghost:hover:not(:disabled) {
-  background: var(--color-beige);
+  background: var(--color-muted);
 }
 
 .danger {

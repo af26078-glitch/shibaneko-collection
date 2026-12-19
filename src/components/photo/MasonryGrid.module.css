@@ -23,7 +23,7 @@
 
 .skeleton {
   border-radius: var(--radius-lg);
-  background: linear-gradient(90deg, #f0e9df 0%, #f7f2eb 50%, #f0e9df 100%);
+  background: linear-gradient(90deg, #f0f0f0 0%, #f8f8f8 50%, #f0f0f0 100%);
   background-size: 200% 100%;
   animation: shimmer 1.4s ease-in-out infinite;
 }

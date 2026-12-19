@@ -23,6 +23,14 @@ export function formatDate(value: string, { withYear = true }: { withYear?: bool
   return withYear ? `${d.getFullYear()}年${md}` : md;
 }
 
+/** 12月19日 14:30（今年でなければ 2025年12月19日 14:30） */
+export function formatDateTime(iso: string, now: Date = new Date()): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  const time = `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
+  return `${formatDate(iso, { withYear: now.getFullYear() !== d.getFullYear() })} ${time}`;
+}
+
 /** 2026年4月 */
 export function formatMonth(value: string): string {
   const d = parseDateLike(value);

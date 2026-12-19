@@ -4,21 +4,34 @@
  */
 import { findArea } from '../../areas';
 import type { AreaSummary } from '../../areas';
+import { DEFAULT_NEARBY_RADIUS, SIGHTING_MAX_AGE_MS } from '../../geo';
+import type { LatLng } from '../../geo';
 import { AppError } from '../../errors';
 import { validateCaption, validateComment, validateTakenOn, validateUsername, validateBio } from '../../validation';
 import { PAGE_SIZE } from '../types';
-import type { AppNotification, Comment, DataApi, NotificationType, Post, Profile } from '../types';
+import type { AppNotification, Comment, DataApi, NearbySettings, NotificationType, Post, Profile } from '../types';
 import { deliverPush, loadPushSettings, savePushSettings } from '../../push';
 import { buildMockData } from './data';
 import { blobToDataUrl, clearSnapshot, loadSnapshot, saveSnapshot } from './storage';
 
 type Db = ReturnType<typeof buildMockData>;
-type Snapshot = Db & { likes: string[]; favorites: string[] };
+/** 仮データだけで使う、近くの猫のお知らせの保存内容 */
+interface NearbyData {
+  locations: Record<string, LatLng>;
+  settings: NearbySettings;
+  notified: string[];
+}
+type Snapshot = Db & { likes: string[]; favorites: string[]; nearby?: NearbyData };
 
 const db: Db = buildMockData();
 const saved = loadSnapshot<Snapshot>();
 const likes = new Set(saved?.likes ?? db.posts.filter((p) => p.likedByMe).map((p) => p.id));
 const favorites = new Set(saved?.favorites ?? db.posts.filter((p) => p.favoritedByMe).map((p) => p.id));
+const nearby: NearbyData = saved?.nearby ?? {
+  locations: {},
+  settings: { locationEnabled: false, nearbyEnabled: false, radius: DEFAULT_NEARBY_RADIUS },
+  notified: [],
+};
 if (saved) {
   // 猫・称号の定義・企画はコード側を正とし、利用者が変えたデータだけを戻す
   db.posts = saved.posts;
@@ -31,7 +44,7 @@ if (saved) {
 
 /** 変更を保存する。保存できなかったら false（容量不足など） */
 function persist(): boolean {
-  return saveSnapshot({ ...db, likes: [...likes], favorites: [...favorites] });
+  return saveSnapshot({ ...db, likes: [...likes], favorites: [...favorites], nearby });
 }
 
 /** この端末に保存したプロトタイプのデータを消し、最初の状態に戻す */
@@ -105,7 +118,7 @@ export const mockApi: DataApi = {
     return result;
   },
 
-  async createPost({ image, width, height, catId, caption, takenOn, areaId }) {
+  async createPost({ image, width, height, catId, caption, takenOn, areaId, location }) {
     const err = validateCaption(caption) ?? validateTakenOn(takenOn ?? '');
     if (err) throw new AppError(err);
     if (areaId && !findArea(areaId)) throw new AppError('選んだエリアが見つかりませんでした。');
@@ -136,6 +149,7 @@ export const mockApi: DataApi = {
       isSample: false,
     };
     db.posts.unshift(post);
+    if (location) nearby.locations[post.id] = location;
     const firstBadge = !db.userBadges.some((b) => b.userId === db.me.id && b.badgeId === 'b-first-post');
     if (firstBadge) {
       db.userBadges.push({ userId: db.me.id, badgeId: 'b-first-post', acquiredAt: now });
@@ -153,6 +167,7 @@ export const mockApi: DataApi = {
     if (!persist()) {
       // 保存できなかったら、追加した内容を取り消して知らせる
       db.posts.shift();
+      delete nearby.locations[post.id];
       if (firstBadge) {
         db.userBadges.pop();
         db.notifications.shift();
@@ -173,6 +188,7 @@ export const mockApi: DataApi = {
     db.comments = db.comments.filter((c) => c.postId !== id);
     likes.delete(id);
     favorites.delete(id);
+    delete nearby.locations[id];
     persist();
   },
 
@@ -252,6 +268,10 @@ export const mockApi: DataApi = {
 
   async countPostsByUser(userId) {
     return db.posts.filter((p) => p.userId === userId).length;
+  },
+
+  async countLikesReceived(userId) {
+    return db.posts.filter((p) => p.userId === userId).reduce((sum, p) => sum + p.likeCount, 0);
   },
 
   async updateProfile({ username, bio, avatar }) {
@@ -375,6 +395,27 @@ export const mockApi: DataApi = {
   },
   async updateNotificationPreferences(prefs) {
     savePushSettings(prefs);
+  },
+
+  async listRecentSightings() {
+    await wait(100);
+    const since = Date.now() - SIGHTING_MAX_AGE_MS;
+    return db.posts
+      .filter((p) => nearby.locations[p.id] && new Date(p.createdAt).getTime() > since)
+      .map((p) => ({ postId: p.id, userId: p.userId, catName: p.cat?.name ?? null, createdAt: p.createdAt, ...nearby.locations[p.id] }));
+  },
+  async getNearbySettings() {
+    return { ...nearby.settings };
+  },
+  async updateNearbySettings(settings) {
+    nearby.settings = { ...settings };
+    persist();
+  },
+  async claimNearbyNotification(postId) {
+    if (nearby.notified.includes(postId)) return false;
+    nearby.notified.push(postId);
+    persist();
+    return true;
   },
 
   async listContests() {

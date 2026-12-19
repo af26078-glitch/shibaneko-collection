@@ -1,9 +1,11 @@
-import { Award, Bell, Heart, MessageCircle, RefreshCw, Settings, Trophy } from 'lucide-react';
+import { Bell, RefreshCw, Settings, Trophy } from 'lucide-react';
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { PageHeader, headerIconClass } from '../components/layout/PageHeader';
 import { PhotoImage } from '../components/photo/PhotoImage';
 import { Avatar } from '../components/ui/Avatar';
 import { Button } from '../components/ui/Button';
+import { CatIcon } from '../components/ui/CatIcon';
 import { EmptyState } from '../components/ui/EmptyState';
 import { Spinner } from '../components/ui/Spinner';
 import { useAsync } from '../hooks/useAsync';
@@ -21,50 +23,44 @@ function linkOf(n: AppNotification): string {
   return '/contests';
 }
 
-function Message({ n }: { n: AppNotification }) {
-  const who = n.actor ? <strong>{n.actor.username}</strong> : null;
+function message(n: AppNotification): string {
+  const who = n.actor?.username ?? '';
   switch (n.type) {
     case 'like':
-      return <>{who} さんがあなたの写真にいいねしました</>;
+      return `${who} さんが、あなたの写真にいいねしました`;
     case 'comment':
-      return (
-        <>
-          {who} さんがコメントしました：<span className={styles.quote}>{n.text}</span>
-        </>
-      );
+      return `${who} さんからコメント「${n.text}」`;
     case 'badge':
-      return (
-        <>
-          称号「<strong>{n.text}</strong>」を獲得しました
-        </>
-      );
+      return `バッジ「${n.text}」をもらいました`;
     case 'contest':
-      return (
-        <>
-          新しい企画「<strong>{n.text}</strong>」が始まりました
-        </>
-      );
+      return `新しい企画「${n.text}」がはじまりました`;
   }
 }
 
-/** 左側の丸：人のアバター、または種類ごとのアイコン */
-function Leading({ n }: { n: AppNotification }) {
-  if (n.actor) {
-    const Mark = n.type === 'like' ? Heart : MessageCircle;
-    return (
-      <span className={styles.leading}>
-        <Avatar username={n.actor.username} url={n.actor.avatarUrl} size={44} />
-        <span className={[styles.mark, n.type === 'like' ? styles.markLike : styles.markComment].join(' ')}>
-          <Mark size={11} fill={n.type === 'like' ? 'currentColor' : 'none'} strokeWidth={2.6} />
-        </span>
-      </span>
-    );
-  }
-  const Icon = n.type === 'badge' ? Award : Trophy;
+function Item({ n }: { n: AppNotification }) {
   return (
-    <span className={[styles.leading, styles.iconCircle].join(' ')}>
-      <Icon size={22} />
-    </span>
+    <li>
+      <Link to={linkOf(n)} className={[styles.item, !n.read && styles.unread].filter(Boolean).join(' ')}>
+        {n.actor ? (
+          <Avatar username={n.actor.username} url={n.actor.avatarUrl} size={44} />
+        ) : (
+          <span className={styles.iconCircle}>{n.type === 'badge' ? <CatIcon name="rosette" /> : <Trophy size={22} aria-hidden />}</span>
+        )}
+        <span className={styles.text}>
+          <span className={styles.message}>{message(n)}</span>
+          <span className={styles.meta}>
+            <time dateTime={n.createdAt}>{formatRelativeTime(n.createdAt)}</time>
+            {n.isSample && <span>・{api.serverPush ? 'テスト' : 'サンプル'}</span>}
+          </span>
+        </span>
+        {n.post && (
+          <span className={styles.thumb}>
+            <PhotoImage src={n.post.imageUrl} width={1} height={1} alt="" rounded={false} />
+          </span>
+        )}
+        {!n.read && <span className={styles.newDot} role="img" aria-label="未読" />}
+      </Link>
+    </li>
   );
 }
 
@@ -84,18 +80,16 @@ export function NotificationsPage() {
     }
   }, [data]);
 
+  const unread = data?.filter((n) => !n.read) ?? [];
+  const read = data?.filter((n) => n.read) ?? [];
+
   return (
     <div className={`${page.page} ${page.narrow}`}>
-      <div className={styles.head}>
-        <div>
-          <p className={page.eyebrow}>NOTICE</p>
-          <h1 className={page.title}>通知</h1>
-        </div>
-        <Link to="/notifications/settings" className={styles.settingsLink}>
-          <Settings size={16} aria-hidden />
-          通知の設定
+      <PageHeader title="通知">
+        <Link to="/notifications/settings" className={headerIconClass} aria-label="通知の設定">
+          <Settings size={22} aria-hidden />
         </Link>
-      </div>
+      </PageHeader>
 
       <div className={styles.body}>
         {loading ? (
@@ -105,30 +99,21 @@ export function NotificationsPage() {
         ) : error ? (
           <EmptyState icon={RefreshCw} tone="error" title="通知を読み込めませんでした" description={error} action={<Button variant="secondary" onClick={reload}>もう一度読み込む</Button>} />
         ) : data && data.length > 0 ? (
-          <ul className={styles.list}>
-            {data.map((n) => (
-              <li key={n.id}>
-                <Link to={linkOf(n)} className={[styles.item, !n.read && styles.unread].filter(Boolean).join(' ')}>
-                  <Leading n={n} />
-                  <span className={styles.text}>
-                    <span className={styles.message}>
-                      <Message n={n} />
-                    </span>
-                    <span className={styles.meta}>
-                      <time dateTime={n.createdAt}>{formatRelativeTime(n.createdAt)}</time>
-                      {n.isSample && <span className={styles.sample}>{api.serverPush ? 'テスト' : 'サンプル'}</span>}
-                      {!n.read && <span className={styles.newDot} aria-label="未読" />}
-                    </span>
-                  </span>
-                  {n.post && (
-                    <span className={styles.thumb}>
-                      <PhotoImage src={n.post.imageUrl} width={1} height={1} alt="" rounded={false} />
-                    </span>
-                  )}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <>
+            {unread.length > 0 && (
+              <ul className={styles.list}>
+                {unread.map((n) => (
+                  <Item key={n.id} n={n} />
+                ))}
+              </ul>
+            )}
+            {unread.length > 0 && read.length > 0 && <h2 className={styles.older}>まえのお知らせ</h2>}
+            <ul className={styles.list}>
+              {read.map((n) => (
+                <Item key={n.id} n={n} />
+              ))}
+            </ul>
+          </>
         ) : (
           <EmptyState icon={Bell} title="通知はまだありません" description="写真にいいねやコメントがつくと、ここでお知らせします。" />
         )}

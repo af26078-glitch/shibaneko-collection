@@ -1,14 +1,3 @@
-.back {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 44px;
-  margin-bottom: var(--space-1);
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  color: var(--color-text-sub);
-}
-
 .card {
   display: flex;
   flex-direction: column;
@@ -22,7 +11,7 @@
 
 .heading {
   font-size: var(--fs-md);
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .lead,

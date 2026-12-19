@@ -38,7 +38,7 @@
   flex-shrink: 0;
   padding: 4px 7px;
   border-radius: var(--radius-full);
-  background: rgba(42, 39, 36, 0.62);
+  background: rgba(26, 26, 26, 0.62);
   color: #fff;
   font-size: 10px;
   font-weight: 700;
@@ -116,7 +116,7 @@
 }
 
 .liked {
-  color: var(--color-like);
+  color: var(--color-accent);
 }
 
 @keyframes fade {

@@ -10,7 +10,7 @@
 }
 
 .dialog::backdrop {
-  background: rgba(42, 39, 36, 0.42);
+  background: rgba(26, 26, 26, 0.42);
 }
 
 .dialog[open] {
@@ -41,7 +41,7 @@
 }
 
 .close:hover {
-  background: var(--color-beige);
+  background: var(--color-muted);
 }
 
 .body {

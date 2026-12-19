@@ -1,18 +1,16 @@
+.line {
+  font-size: var(--fs-2xs);
+  line-height: 1.4;
+  color: var(--color-text-faint);
+}
+
 .dates {
   display: flex;
+  flex-direction: column;
+  gap: 4px;
   margin: 0;
   font-size: var(--fs-xs);
   color: var(--color-text-sub);
-}
-
-.inline {
-  flex-wrap: wrap;
-  gap: 2px 10px;
-}
-
-.stack {
-  flex-direction: column;
-  gap: 4px;
 }
 
 .item {

@@ -6,6 +6,7 @@ import { EmptyState } from '../components/ui/EmptyState';
 import { Spinner } from '../components/ui/Spinner';
 import { useAsync } from '../hooks/useAsync';
 import { api } from '../lib/api';
+import { PageHeader } from '../components/layout/PageHeader';
 import page from './Page.module.css';
 import styles from './BadgesPage.module.css';
 
@@ -31,9 +32,8 @@ export function BadgesPage() {
 
   return (
     <div className={`${page.page} ${page.narrow}`}>
-      <p className={page.eyebrow}>BADGES</p>
-      <h1 className={page.title}>バッジ</h1>
-      <p className={page.lead}>写真の投稿や応援など、いろいろな参加のしかたで集まります。競争ではなく、記念のコレクションです。</p>
+      <PageHeader title="バッジ" />
+      <p className={page.lead}>写真を投稿したり、いいねしたりすると集まります。</p>
 
       {badges.loading ? (
         <div className={page.center}>

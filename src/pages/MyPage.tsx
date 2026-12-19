@@ -1,13 +1,14 @@
-import { LogIn, LogOut, RotateCcw, ShieldCheck } from 'lucide-react';
+import { Bell, ChevronRight, Ellipsis, LogIn, LogOut, RotateCcw, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
+import { headerIconClass } from '../components/layout/PageHeader';
 import { ProfileView } from '../components/profile/ProfileView';
 import { Button } from '../components/ui/Button';
 import { Dialog } from '../components/ui/Dialog';
 import { EmptyState } from '../components/ui/EmptyState';
 import { api, usingSupabase } from '../lib/api';
 import { useAsync } from '../hooks/useAsync';
-import { LinkButton } from '../components/ui/Button';
 import { resetPrototypeData } from '../lib/api/mock';
 import { toMessage } from '../lib/errors';
 import { useToast } from '../components/ui/Toast';
@@ -16,6 +17,7 @@ import styles from './MyPage.module.css';
 
 export function MyPage() {
   const { user, signOut } = useAuth();
+  const [menuOpen, setMenuOpen] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const toast = useToast();
@@ -32,42 +34,64 @@ export function MyPage() {
 
   return (
     <>
-      <ProfileView profile={user} isMe />
+      <ProfileView
+        profile={user}
+        isMe
+        headerAction={
+          <button type="button" className={headerIconClass} onClick={() => setMenuOpen(true)} aria-label="メニュー" aria-haspopup="dialog">
+            <Ellipsis size={24} aria-hidden />
+          </button>
+        }
+      />
 
-      {usingSupabase ? (
-        <div className={`${page.page} ${styles.reset}`}>
+      <Dialog open={menuOpen} onClose={() => setMenuOpen(false)} title="メニュー">
+        <div className={styles.menu}>
+          <Link to="/notifications/settings" className={styles.menuItem}>
+            <Bell size={20} aria-hidden />
+            通知の設定
+            <ChevronRight size={18} className={styles.chevron} aria-hidden />
+          </Link>
           {admin.data && (
-            <LinkButton to="/admin" variant="secondary" size="sm" icon={<ShieldCheck size={15} />}>
+            <Link to="/admin" className={styles.menuItem}>
+              <ShieldCheck size={20} aria-hidden />
               管理者メニュー
-            </LinkButton>
+              <ChevronRight size={18} className={styles.chevron} aria-hidden />
+            </Link>
           )}
-          <Button
-            variant="secondary"
-            size="sm"
-            icon={<LogOut size={15} />}
-            loading={signingOut}
-            onClick={async () => {
-              setSigningOut(true);
-              try {
-                await signOut();
-              } catch (e) {
-                toast(toMessage(e), 'error');
-                setSigningOut(false);
-              }
-            }}
-          >
-            ログアウト
-          </Button>
+          {usingSupabase ? (
+            <button
+              type="button"
+              className={styles.menuItem}
+              disabled={signingOut}
+              onClick={async () => {
+                setSigningOut(true);
+                try {
+                  await signOut();
+                } catch (e) {
+                  toast(toMessage(e), 'error');
+                  setSigningOut(false);
+                }
+              }}
+            >
+              <LogOut size={20} aria-hidden />
+              {signingOut ? 'ログアウトしています…' : 'ログアウト'}
+            </button>
+          ) : (
+            /* プロトタイプ専用：この端末に保存したデータを消す */
+            <button
+              type="button"
+              className={styles.menuItem}
+              onClick={() => {
+                setMenuOpen(false);
+                setResetOpen(true);
+              }}
+            >
+              <RotateCcw size={20} aria-hidden />
+              データをリセット
+            </button>
+          )}
         </div>
-      ) : (
-        /* プロトタイプ専用：この端末に保存したデータを消す */
-        <div className={`${page.page} ${styles.reset}`}>
-          <p className={styles.resetText}>プロトタイプのデータは、この端末の中だけに保存されています。</p>
-          <Button variant="secondary" size="sm" icon={<RotateCcw size={15} />} onClick={() => setResetOpen(true)}>
-            データをリセット
-          </Button>
-        </div>
-      )}
+      </Dialog>
 
       <Dialog
         open={resetOpen}

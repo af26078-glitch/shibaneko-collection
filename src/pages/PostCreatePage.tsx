@@ -1,7 +1,8 @@
-import { ArrowLeft, Camera, Cat, Check, ChevronRight, CircleHelp, RefreshCw, Send } from 'lucide-react';
+import { Cat, Check, CircleHelp, RefreshCw, Send } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
+import { PageHeader } from '../components/layout/PageHeader';
 import { CatTag } from '../components/photo/CatTag';
 import { PhotoDates } from '../components/photo/PhotoDates';
 import { PhotoImage } from '../components/photo/PhotoImage';
@@ -9,6 +10,7 @@ import { SafetyNotes } from '../components/SafetyNotes';
 import { Alert } from '../components/ui/Alert';
 import { Avatar } from '../components/ui/Avatar';
 import { Button } from '../components/ui/Button';
+import { CatIcon } from '../components/ui/CatIcon';
 import { Spinner } from '../components/ui/Spinner';
 import { TextField } from '../components/ui/TextField';
 import { useToast } from '../components/ui/Toast';
@@ -16,11 +18,15 @@ import { useAsync } from '../hooks/useAsync';
 import { api } from '../lib/api';
 import { CAMPUS_AREAS, findArea } from '../lib/areas';
 import { toMessage } from '../lib/errors';
+import { isOnCampus } from '../lib/geo';
+import type { LatLng } from '../lib/geo';
+import { getPosition } from '../lib/geolocation';
 import { todayISODate } from '../lib/format';
 import { processImage } from '../lib/image';
 import type { ProcessedImage } from '../lib/image';
 import { ACCEPTED_IMAGE_TYPES, LIMITS, validateCaption, validateImageFile, validateTakenOn } from '../lib/validation';
 import page from './Page.module.css';
+import settingsStyles from './NotificationSettingsPage.module.css';
 import styles from './PostCreatePage.module.css';
 
 type Errors = { image?: string; caption?: string | null; takenOn?: string | null; submit?: string };
@@ -38,6 +44,7 @@ export function PostCreatePage() {
   const [catId, setCatId] = useState<string | null>(params.get('cat'));
   const [takenOn, setTakenOn] = useState('');
   const [areaId, setAreaId] = useState<string | null>(null);
+  const [location, setLocation] = useState<LatLng | null>(null);
   const [caption, setCaption] = useState('');
   // Figma のデザイン案にあわせて「写真を選ぶ → 次へ → 詳しく書く → 確認」の3段階にする
   const [step, setStep] = useState<'pick' | 'details' | 'confirm'>('pick');
@@ -86,6 +93,8 @@ export function PostCreatePage() {
       setTakenOn={setTakenOn}
       areaId={areaId}
       setAreaId={setAreaId}
+      location={location}
+      setLocation={setLocation}
       caption={caption}
       setCaption={setCaption}
       errors={errors}
@@ -124,6 +133,7 @@ export function PostCreatePage() {
         caption,
         takenOn: takenOn || null,
         areaId,
+        location,
       });
       toast('投稿しました！アルバムとHOMEに追加されました');
       navigate(`/posts/${post.id}`, { replace: true });
@@ -137,14 +147,8 @@ export function PostCreatePage() {
   if (step === 'confirm' && image && user) {
     return (
       <div className={`${page.page} ${page.narrow}`}>
-        <div className={page.backRow}>
-          <button type="button" className={page.back} onClick={() => setStep('details')} disabled={submitting}>
-            <ArrowLeft size={16} /> 編集に戻る
-          </button>
-        </div>
-        <p className={page.eyebrow}>CHECK</p>
-        <h1 className={page.title}>投稿内容の確認</h1>
-        <p className={page.lead}>この内容で公開します。よければ「投稿する」を押してください。</p>
+        <PageHeader title="この内容で投稿する？" back={{ label: '編集に戻る', onClick: () => setStep('details'), disabled: submitting }} />
+        <p className={styles.step}>3 / 3　さいごに確認</p>
 
         <div className={`${page.card} ${styles.confirm}`}>
           <PhotoImage src={image.url} width={image.width} height={image.height} alt="投稿する写真" lazy={false} exactRatio maxHeight="60dvh" />
@@ -161,6 +165,7 @@ export function PostCreatePage() {
               ? `撮影エリア：${selectedArea.code} ${selectedArea.name}（投稿するとマップのこのエリアに載ります）`
               : '撮影エリア：選ばない'}
           </p>
+          {location && <p className={styles.muted}>今いる場所を記録します（ほかの利用者に見えるのは投稿から1時間だけ）。</p>}
           <p className={styles.muted}>投稿日時は「投稿する」を押した時刻が自動で入ります。</p>
         </div>
 
@@ -186,20 +191,12 @@ export function PostCreatePage() {
   if (step === 'details' && image) {
     return (
       <div className={`${page.page} ${page.narrow}`}>
-        <div className={styles.stepBar}>
-          <button type="button" className={page.back} onClick={() => setStep('pick')}>
-            <ArrowLeft size={16} /> 写真
-          </button>
-          <span className={styles.stepLabel}>2 / 3</span>
-        </div>
+        <PageHeader title="写真について" back={{ label: '写真を選びなおす', onClick: () => setStep('pick') }} />
         <div className={styles.detailsHead}>
           <span className={styles.thumb}>
             <PhotoImage src={image.url} width={1} height={1} alt="選んだ写真" lazy={false} rounded={false} />
           </span>
-          <div>
-            <h1 className={page.title}>写真について</h1>
-            <p className={page.lead}>わかることだけで大丈夫です。</p>
-          </div>
+          <p className={styles.step}>2 / 3　わかることだけで大丈夫</p>
         </div>
 
         <div className={`${page.stack} ${styles.detailsForm}`}>
@@ -215,20 +212,8 @@ export function PostCreatePage() {
   /* ---------- 1. 写真を選ぶ ---------- */
   return (
     <div className={`${page.page} ${page.narrow}`}>
-      <div className={styles.stepBar}>
-        <div>
-          <p className={page.eyebrow}>POST</p>
-          <h1 className={page.title}>写真を選ぶ</h1>
-        </div>
-        <button type="button" className={styles.next} onClick={toDetails} disabled={!image || preparing}>
-          次へ <ChevronRight size={18} aria-hidden />
-        </button>
-      </div>
-      {/* 投稿の入口は「投稿」タブと猫の図鑑ページの2つあるが、中身は同じ投稿であることを伝える */}
-      <p className={styles.whereNote}>
-        {selectedCat ? `「${selectedCat.name}」を選んだ状態で開いています。` : ''}
-        投稿した写真は、アルバム・その猫の図鑑ページ・マップ（エリアを選んだとき）に載ります。どこから投稿しても同じ投稿です。
-      </p>
+      <PageHeader title="写真を選ぶ" />
+      <p className={styles.step}>1 / 3　{selectedCat ? `「${selectedCat.name}」の写真から` : 'まずは写真から'}</p>
 
       <div className={styles.pickBody}>
         <div className={styles.mediaCol}>
@@ -270,11 +255,9 @@ export function PostCreatePage() {
                 void pick(e.dataTransfer.files?.[0]);
               }}
             >
-              <span className={styles.dropIcon}>
-                <Camera size={30} strokeWidth={1.8} />
-              </span>
+              <CatIcon name="cameraEars" size={40} />
               <span className={styles.dropTitle}>写真を撮る・選ぶ</span>
-              <span className={styles.dropHint}>JPEG・PNG・WebP／10MBまで</span>
+              <span className={styles.dropHint}>10MBまでの写真</span>
             </button>
           )}
           {errors.image && (
@@ -282,9 +265,16 @@ export function PostCreatePage() {
               {errors.image}
             </p>
           )}
-          <p className={styles.privacy}>位置情報などの撮影データは、アップロード前にこの端末の中で取り除きます。</p>
         </div>
-        <SafetyNotes compact />
+        {/* 猫への接し方などの詳しいお願いは、次の「写真について」の画面に出す（SafetyNotes） */}
+        <section className={styles.request}>
+          <h2>ひとつだけお願い</h2>
+          <p>他人の顔が写っている写真は載せないでね。マナーを守っての投稿をお願いします。</p>
+        </section>
+        {/* 投稿の入口は「投稿」タブと猫の図鑑ページの2つあるが、中身は同じ投稿であることを伝える */}
+        <p className={styles.privacy}>
+          投稿した写真は、アルバム・図鑑・マップに載ります。図鑑のページから投稿しても同じです。写真についている位置情報は、送る前に消します。
+        </p>
         <Button size="lg" block onClick={toDetails} disabled={!image || preparing}>
           次へ
         </Button>
@@ -302,11 +292,13 @@ function DetailsFields(props: {
   setTakenOn: (v: string) => void;
   areaId: string | null;
   setAreaId: (v: string | null) => void;
+  location: LatLng | null;
+  setLocation: (v: LatLng | null) => void;
   caption: string;
   setCaption: (v: string) => void;
   errors: Errors;
 }) {
-  const { cats, catId, setCatId, takenOn, setTakenOn, areaId, setAreaId, caption, setCaption, errors } = props;
+  const { cats, catId, setCatId, takenOn, setTakenOn, areaId, setAreaId, location, setLocation, caption, setCaption, errors } = props;
   return (
     <>
           <fieldset className={styles.fieldset}>
@@ -359,9 +351,11 @@ function DetailsFields(props: {
               ))}
             </div>
             <p className={styles.areaHint}>
-              猫を見かけたエリアを選ぶと、マップでみんなに共有されます（正確な場所は保存しません）。
+              猫を見かけたエリアを選ぶと、マップでみんなに共有されます。
             </p>
           </fieldset>
+
+          <LocationField location={location} setLocation={setLocation} />
 
           <TextField
             multiline
@@ -377,5 +371,57 @@ function DetailsFields(props: {
 
           <SafetyNotes />
     </>
+  );
+}
+
+/** 誤差がこれより大きいときは記録しない（近くの人へのお知らせが不正確になるため） */
+const MAX_ACCURACY_M = 100;
+
+/** 今いる場所を投稿につける（任意）。近くにいる人へのお知らせに使う */
+function LocationField({ location, setLocation }: { location: LatLng | null; setLocation: (v: LatLng | null) => void }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const toggle = async (on: boolean) => {
+    setError(null);
+    if (!on) return setLocation(null);
+    setBusy(true);
+    try {
+      const p = await getPosition();
+      if (!isOnCampus(p)) setError('大宮キャンパスの外では記録できません。このまま場所なしで投稿できます。');
+      else if (p.accuracy > MAX_ACCURACY_M) setError(`現在地の誤差が大きい（約${Math.round(p.accuracy)}m）ため、記録できませんでした。屋外でもう一度お試しください。`);
+      else setLocation({ latitude: p.latitude, longitude: p.longitude });
+    } catch (e) {
+      setError(toMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div>
+      <label className={styles.locationRow}>
+        <span>
+          <span className={styles.legend}>
+            今いる場所も記録する <span className={styles.optionalTag}>任意</span>
+          </span>
+          <span className={styles.areaHint}>
+            近くにいる人にお知らせが届きます。今この場所で猫を見かけたときだけオンにしてください。正確な場所が保存され、ほかの利用者には投稿から1時間だけ見えます。
+          </span>
+        </span>
+        <input
+          type="checkbox"
+          role="switch"
+          className={settingsStyles.switch}
+          checked={location !== null}
+          disabled={busy}
+          onChange={(e) => void toggle(e.target.checked)}
+        />
+      </label>
+      <div role="status">
+        {busy ? <p className={styles.areaHint}>現在地を調べています…</p> : location && <p className={styles.areaHint}>現在地を記録しました。</p>}
+      </div>
+      {error && <Alert tone="error">{error}</Alert>}
+    </div>
   );
 }

@@ -6,7 +6,7 @@
 }
 
 .blob {
-  fill: var(--color-beige);
+  fill: var(--color-muted);
 }
 
 .card {
@@ -20,7 +20,7 @@
 }
 
 .photoB {
-  fill: #e9efe6;
+  fill: var(--color-muted);
 }
 
 .photoIcon {
@@ -31,11 +31,11 @@
 }
 
 .sun {
-  fill: #f3d9a8;
+  fill: var(--color-border-strong);
 }
 
 .hill {
-  fill: #cfdcc6;
+  fill: var(--color-muted-deep);
 }
 
 .paws {

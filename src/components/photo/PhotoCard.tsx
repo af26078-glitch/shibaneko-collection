@@ -1,9 +1,10 @@
-import { Bookmark, Heart, MessageCircle } from 'lucide-react';
+import { Bookmark } from 'lucide-react';
 import { memo } from 'react';
 import { Link } from 'react-router-dom';
 import type { Post } from '../../lib/api';
 import { formatCount } from '../../lib/format';
 import { Avatar } from '../ui/Avatar';
+import { CatIcon } from '../ui/CatIcon';
 import { CatTag } from './CatTag';
 import { PhotoDates } from './PhotoDates';
 import { PhotoImage } from './PhotoImage';
@@ -52,14 +53,14 @@ export const PhotoCard = memo(function PhotoCard({ post, showDates }: Props) {
             </span>
             <span className={styles.stats}>
               <span className={styles.stat} aria-label={`コメント${post.commentCount}件`}>
-                <MessageCircle size={13} aria-hidden />
+                <CatIcon name="chatEars" size={16} />
                 {formatCount(post.commentCount)}
               </span>
               <span
                 className={[styles.stat, post.likedByMe && styles.liked].filter(Boolean).join(' ')}
                 aria-label={`いいね${post.likeCount}件`}
               >
-                <Heart size={13} fill={post.likedByMe ? 'currentColor' : 'none'} aria-hidden />
+                <CatIcon name="pawLike" size={16} />
                 {formatCount(post.likeCount)}
               </span>
             </span>

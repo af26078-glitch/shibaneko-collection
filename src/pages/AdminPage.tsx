@@ -15,6 +15,7 @@ import type { AdminReport, Cat, CatInput } from '../lib/api';
 import { toMessage } from '../lib/errors';
 import { formatDate, formatRelativeTime } from '../lib/format';
 import { processImage } from '../lib/image';
+import { PageHeader } from '../components/layout/PageHeader';
 import page from './Page.module.css';
 import styles from './AdminPage.module.css';
 
@@ -43,8 +44,7 @@ export function AdminPage() {
 
   return (
     <div className={`${page.page} ${page.narrow}`}>
-      <p className={page.eyebrow}>ADMIN</p>
-      <h1 className={page.title}>管理者メニュー</h1>
+      <PageHeader title="管理者メニュー" />
       <div className={styles.tabs} role="tablist" aria-label="管理する内容">
         <button type="button" role="tab" aria-selected={tab === 'reports'} className={styles.tab} onClick={() => setTab('reports')}>
           <Flag size={15} aria-hidden />

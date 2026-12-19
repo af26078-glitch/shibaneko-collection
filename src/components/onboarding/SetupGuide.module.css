@@ -29,7 +29,7 @@
   color: var(--color-accent-text);
   font-family: var(--font-display);
   font-size: var(--fs-sm);
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .done {
@@ -47,7 +47,7 @@
 
 .title {
   font-size: var(--fs-md);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 30px;
 }
 

@@ -1,14 +1,14 @@
 import { MapPinOff, Trophy } from 'lucide-react';
 import { LinkButton } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
+import { PageHeader } from '../components/layout/PageHeader';
 import page from './Page.module.css';
 
 /** フォトコンテスト（Phase 3 で実装） */
 export function ContestsPage() {
   return (
     <div className={page.page}>
-      <p className={page.eyebrow}>CONTEST</p>
-      <h1 className={page.title}>フォトコンテスト</h1>
+      <PageHeader title="フォトコンテスト" />
       <EmptyState
         icon={Trophy}
         title="フォトコンテストは準備中です"

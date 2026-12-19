@@ -1,6 +1,6 @@
 import styles from './Avatar.module.css';
 
-const TONES = ['#c8742e', '#8a7a5c', '#5f7f86', '#a2604d', '#6e7a54', '#7d6a8a', '#b88a3b'];
+const TONES = ['#4d4d4d', '#666666', '#808080', '#5c6660', '#737373'];
 
 function tone(name: string): string {
   let h = 0;

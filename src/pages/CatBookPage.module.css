@@ -22,7 +22,7 @@
 .skeleton {
   aspect-ratio: 4 / 6;
   border-radius: var(--radius-lg);
-  background: var(--color-beige);
+  background: var(--color-muted);
 }
 
 .note {

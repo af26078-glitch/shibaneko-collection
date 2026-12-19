@@ -5,6 +5,7 @@ import { Button } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
 import { useAsync } from '../hooks/useAsync';
 import { api } from '../lib/api';
+import { PageHeader } from '../components/layout/PageHeader';
 import page from './Page.module.css';
 import styles from './CatBookPage.module.css';
 
@@ -18,8 +19,7 @@ export function CatBookPage() {
 
   return (
     <div className={page.page}>
-      <p className={page.eyebrow}>CAT BOOK</p>
-      <h1 className={page.title}>芝猫図鑑</h1>
+      <PageHeader title="芝猫図鑑" />
       <p className={page.lead}>大宮キャンパスで記録されている猫たちです。プロフィールは確認できた情報だけを載せています。</p>
 
       <div className={styles.body}>

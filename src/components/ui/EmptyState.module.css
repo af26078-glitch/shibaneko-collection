@@ -10,7 +10,7 @@
 .compact {
   padding: var(--space-6) var(--space-4);
   border-radius: var(--radius-lg);
-  background: var(--color-beige);
+  background: var(--color-muted);
 }
 
 .icon {

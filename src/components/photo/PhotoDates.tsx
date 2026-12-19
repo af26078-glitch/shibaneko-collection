@@ -7,8 +7,18 @@ import styles from './PhotoDates.module.css';
  * 撮影日が未入力のときは「撮影日 不明」と表示する。
  */
 export function PhotoDates({ takenOn, createdAt, layout = 'inline' }: { takenOn: string | null; createdAt: string; layout?: 'inline' | 'stack' }) {
+  if (layout === 'inline') {
+    return (
+      <p className={styles.line}>
+        撮影 {takenOn ? formatDate(takenOn) : '不明'} ・ 投稿{' '}
+        <time dateTime={createdAt} title={formatDate(createdAt)}>
+          {formatRelativeTime(createdAt)}
+        </time>
+      </p>
+    );
+  }
   return (
-    <dl className={[styles.dates, styles[layout]].join(' ')}>
+    <dl className={styles.dates}>
       <div className={styles.item}>
         <dt>
           <Calendar size={12} aria-hidden />
@@ -23,7 +33,7 @@ export function PhotoDates({ takenOn, createdAt, layout = 'inline' }: { takenOn:
         </dt>
         <dd>
           <time dateTime={createdAt} title={formatDate(createdAt)}>
-            {layout === 'stack' ? `${formatDate(createdAt)}（${formatRelativeTime(createdAt)}）` : formatDate(createdAt)}
+            {formatDate(createdAt)}（{formatRelativeTime(createdAt)}）
           </time>
         </dd>
       </div>

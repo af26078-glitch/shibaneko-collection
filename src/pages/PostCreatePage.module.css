@@ -1,42 +1,35 @@
 /* 段階式の投稿（Figma：写真を選ぶ → 次へ） */
-.stepBar {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-
-.stepLabel {
-  font-size: var(--fs-xs);
-  font-weight: 700;
+.step {
+  padding-top: var(--space-2);
+  font-size: var(--fs-2xs);
+  line-height: 1.4;
   color: var(--color-text-faint);
-  font-variant-numeric: tabular-nums;
 }
 
-.next {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  height: 40px;
-  padding: 0 8px 0 16px;
-  border: none;
-  border-radius: var(--radius-full);
-  background: var(--color-accent);
-  color: #fff;
-  font-weight: 700;
+.request {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-muted);
 }
 
-.next:disabled {
-  background: var(--color-beige-deep);
-  color: var(--color-text-faint);
-  cursor: not-allowed;
+.request h2 {
+  font-size: var(--fs-sm);
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.request p {
+  margin-top: var(--space-1);
+  font-size: var(--fs-2xs);
+  line-height: 1.4;
+  color: var(--color-text-sub);
 }
 
 .pickBody {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  margin-top: var(--space-5);
+  margin-top: var(--space-4);
 }
 
 .detailsHead {
@@ -64,20 +57,14 @@
   justify-content: center;
   gap: var(--space-2);
   width: 100%;
-  aspect-ratio: 4 / 3;
-  border: 2px dashed var(--color-border-strong);
+  height: 320px;
+  border: 1px dashed var(--color-border-strong);
   border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  color: var(--color-text-sub);
+  background: var(--color-muted);
+  color: var(--color-text);
   transition:
     border-color var(--duration) var(--ease),
     background-color var(--duration) var(--ease);
-}
-
-@media (min-width: 900px) {
-  .drop {
-    aspect-ratio: 4 / 5;
-  }
 }
 
 button.drop:hover,
@@ -90,24 +77,14 @@ button.drop:hover,
   border-color: var(--color-danger);
 }
 
-.dropIcon {
-  display: grid;
-  place-items: center;
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
-}
-
 .dropTitle {
-  font-size: var(--fs-lg);
+  font-size: var(--fs-md);
   font-weight: 700;
-  color: var(--color-text);
 }
 
 .dropHint {
-  font-size: var(--fs-xs);
+  font-size: var(--fs-2xs);
+  color: var(--color-text-sub);
 }
 
 .preview {
@@ -129,8 +106,8 @@ button.drop:hover,
 }
 
 .privacy {
-  margin-top: var(--space-2);
-  font-size: var(--fs-xs);
+  font-size: var(--fs-2xs);
+  line-height: 1.5;
   color: var(--color-text-faint);
 }
 
@@ -191,7 +168,7 @@ button.drop:hover,
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: var(--color-beige);
+  background: var(--color-muted);
   color: var(--color-accent-text);
 }
 
@@ -218,7 +195,7 @@ button.drop:hover,
   margin-left: 4px;
   padding: 1px 6px;
   border-radius: var(--radius-full);
-  background: var(--color-beige);
+  background: var(--color-muted);
   color: var(--color-text-sub);
   font-size: 10px;
   font-weight: 600;
@@ -261,11 +238,11 @@ button.drop:hover,
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: var(--color-beige);
+  background: var(--color-muted);
   color: var(--color-accent-text);
   font-family: var(--font-display);
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .selected .areaCode {
@@ -327,13 +304,14 @@ button.drop:hover,
   margin-top: var(--space-5);
 }
 
-/* どこに載るかの説明（投稿の入口が複数あってもわかるように） */
-.whereNote {
-  margin-top: var(--space-3);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-md);
-  background: var(--color-beige);
-  font-size: var(--fs-xs);
-  line-height: 1.6;
-  color: var(--color-text-sub);
+.locationRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  cursor: pointer;
+}
+
+.locationRow .areaHint {
+  display: block;
 }

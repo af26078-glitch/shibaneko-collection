@@ -1,4 +1,4 @@
-import { ArrowLeft, Camera } from 'lucide-react';
+import { Camera } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
@@ -13,6 +13,7 @@ import { toMessage } from '../lib/errors';
 import { processImage } from '../lib/image';
 import { ACCEPTED_IMAGE_TYPES, LIMITS, validateBio, validateImageFile, validateUsername } from '../lib/validation';
 import { MyPage } from './MyPage';
+import { PageHeader } from '../components/layout/PageHeader';
 import page from './Page.module.css';
 import styles from './EditProfilePage.module.css';
 
@@ -72,13 +73,7 @@ function EditProfileForm({ user }: { user: Profile }) {
 
   return (
     <div className={`${page.page} ${page.narrow}`}>
-      <div className={page.backRow}>
-        <button type="button" className={page.back} onClick={() => navigate('/me')}>
-          <ArrowLeft size={16} /> マイページ
-        </button>
-      </div>
-      <p className={page.eyebrow}>PROFILE</p>
-      <h1 className={page.title}>プロフィール編集</h1>
+      <PageHeader title="プロフィール編集" back={{ label: 'プロフィールに戻る', onClick: () => navigate('/me') }} />
 
       <form
         className={`${page.card} ${page.stack} ${styles.form}`}

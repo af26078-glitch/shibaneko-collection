@@ -20,11 +20,10 @@ import styles from './HomePage.module.css';
 /** これより前の投稿を「思い出の一枚」の候補にする */
 const MEMORY_DAYS = 30;
 
-function SectionHead({ en, ja, note, more }: { en: string; ja: string; note?: string; more?: { to: string; label: string } }) {
+function SectionHead({ ja, note, more }: { ja: string; note?: string; more?: { to: string; label: string } }) {
   return (
     <div className={page.sectionHead}>
       <div className={page.sectionTitle}>
-        <span className={page.sectionEn}>{en}</span>
         <h2 className={page.sectionJa}>{ja}</h2>
         {note && <p className={page.sectionNote}>{note}</p>}
       </div>
@@ -56,7 +55,6 @@ export function HomePage() {
       {/* ロゴ・キャッチコピー */}
       <section className={styles.hero}>
         <div className={styles.heroText}>
-          <p className={page.eyebrow}>SHIBANEKO COLLECTION</p>
           <h1 className={styles.heroTitle}>芝猫あつめ</h1>
           <p className={styles.copy}>
             見つける、残す、
@@ -83,7 +81,6 @@ export function HomePage() {
         <section aria-labelledby="today-cat">
           <div className={page.sectionHead}>
             <div className={page.sectionTitle}>
-              <span className={page.sectionEn}>TODAY&apos;S SHIBANEKO</span>
               <h2 id="today-cat" className={page.sectionJa}>
                 今日の芝猫
               </h2>
@@ -102,7 +99,6 @@ export function HomePage() {
         <section aria-labelledby="this-week">
           <div className={page.sectionHead}>
             <div className={page.sectionTitle}>
-              <span className={page.sectionEn}>THIS WEEK</span>
               <h2 id="this-week" className={page.sectionJa}>
                 今週の企画
               </h2>
@@ -120,7 +116,7 @@ export function HomePage() {
 
       {/* 最近の投稿 */}
       <section className={page.section} aria-label="最近の投稿">
-        <SectionHead en="RECENT" ja="最近の投稿" note="投稿された順に並んでいます" more={{ to: '/album', label: 'アルバム' }} />
+        <SectionHead ja="最近の投稿" note="投稿された順に並んでいます" more={{ to: '/album', label: 'アルバム' }} />
         {recent.loading ? (
           <MasonrySkeleton count={4} />
         ) : recent.data && recent.data.items.length > 0 ? (
@@ -139,14 +135,14 @@ export function HomePage() {
       {/* 思い出の一枚（過去の写真。新着とは分けて、撮影日・投稿日を必ず出す） */}
       {memory && (
         <section className={page.section} aria-label="思い出の一枚">
-          <SectionHead en="FROM THE ARCHIVE" ja="思い出の一枚" note={`${MEMORY_DAYS}日以上前に投稿された写真から、日替わりで紹介しています`} />
+          <SectionHead ja="思い出の一枚" note={`${MEMORY_DAYS}日以上前に投稿された写真から、日替わりで紹介しています`} />
           <MemoryCard post={memory} />
         </section>
       )}
 
       {/* 人気の写真 */}
       <section className={page.section} aria-label="人気の写真">
-        <SectionHead en="POPULAR" ja="人気の写真" note="いいねが多い写真（投稿日はそれぞれ異なります）" more={{ to: '/album?sort=popular', label: 'もっと見る' }} />
+        <SectionHead ja="人気の写真" note="いいねが多い写真（投稿日はそれぞれ異なります）" more={{ to: '/album?sort=popular', label: 'もっと見る' }} />
         {popular.loading ? (
           <MasonrySkeleton count={4} />
         ) : popular.data && popular.data.items.length > 0 ? (

@@ -1,12 +1,13 @@
+import { Lock } from 'lucide-react';
 import type { Badge, BadgeConditionType, UserBadge } from '../../lib/api';
 import { formatDate } from '../../lib/format';
 import { Medal } from './Medal';
 import styles from './BadgeList.module.css';
 
 /** Figma の「バッジ」画面のように、種類ごとに段を分けて並べる */
-const GROUPS: { title: string; shape: 'rosette' | 'round'; types: BadgeConditionType[] }[] = [
-  { title: '参加の称号', shape: 'rosette', types: ['first_post', 'likes_given', 'votes_cast'] },
-  { title: 'コンテストの称号', shape: 'round', types: ['contest_entry', 'contest_winner'] },
+const GROUPS: { title: string; types: BadgeConditionType[] }[] = [
+  { title: '参加のバッジ', types: ['first_post', 'likes_given', 'votes_cast'] },
+  { title: 'コンテストのバッジ', types: ['contest_entry', 'contest_winner'] },
 ];
 
 /**
@@ -21,7 +22,7 @@ export function BadgeList({ all, acquired, showLocked }: { all: Badge[]; acquire
     badges: all.filter((b) => g.types.includes(b.conditionType) && (showLocked || got.has(b.id))),
   })).filter((g) => g.badges.length > 0);
 
-  if (groups.length === 0) return <p className={styles.none}>まだ称号はありません。</p>;
+  if (groups.length === 0) return <p className={styles.none}>まだバッジはありません。</p>;
 
   return (
     <div className={styles.groups}>
@@ -33,10 +34,15 @@ export function BadgeList({ all, acquired, showLocked }: { all: Badge[]; acquire
               const at = got.get(b.id);
               return (
                 <li key={b.id} className={[styles.badge, !at && styles.locked].filter(Boolean).join(' ')}>
-                  <Medal badge={b} earned={!!at} shape={g.shape} />
+                  <Medal type={b.conditionType} />
                   <span className={styles.name}>{b.name}</span>
-                  <span className={styles.desc}>{at ? `${formatDate(at)}に獲得` : b.description}</span>
-                  <span className="visually-hidden">{at ? '（獲得済み）' : '（未獲得）'}</span>
+                  <span className={styles.desc}>{at ? `${formatDate(at)}にもらいました` : b.description}</span>
+                  {!at && (
+                    <span className={styles.notYet}>
+                      <Lock size={11} aria-hidden />
+                      まだもらっていません
+                    </span>
+                  )}
                 </li>
               );
             })}

@@ -20,7 +20,7 @@ export const NOTIFICATION_TYPES: { type: NotificationType; label: string; exampl
   { type: 'comment', label: 'コメント', example: '〇〇さんがコメントしました' },
   { type: 'like', label: 'いいね', example: '〇〇さんがあなたの写真にいいねしました' },
   { type: 'contest', label: 'コンテスト・企画', example: '「〇〇」が始まりました' },
-  { type: 'badge', label: '称号', example: '称号「〇〇」を獲得しました' },
+  { type: 'badge', label: 'バッジ（称号）', example: '称号「〇〇」を獲得しました' },
 ];
 
 /** 通知の文面（端末の通知・バナー・サーバーの Web Push で共通。中身は supabase/functions/_shared にある） */
@@ -157,32 +157,38 @@ export async function deliverPush(n: AppNotification): Promise<'system' | 'banne
   window.dispatchEvent(new Event(NOTIFICATION_ARRIVED_EVENT));
   if (!loadPushSettings()[n.type]) return null;
 
-  const { title, body } = notificationText(n);
-  const path = notificationPath(n);
-  const icon = `${import.meta.env.BASE_URL}icons/icon-192.png`;
-
-  if (pushStatus() === 'granted') {
-    try {
-      const reg = registration ? await registration : null;
-      if (reg) {
-        await reg.showNotification(title, { body, icon, tag: n.id, data: { url: appUrl(path) } });
-      } else {
-        const sys = new Notification(title, { body, icon, tag: n.id });
-        sys.onclick = () => {
-          window.focus();
-          window.location.assign(appUrl(path));
-          sys.close();
-        };
-      }
-      return 'system';
-    } catch {
-      /* 端末の通知で出せなければ、下のバナーにする */
-    }
-  }
-
-  const detail: PushBannerDetail = { id: n.id, title, body, path };
+  const detail: PushBannerDetail = { id: n.id, ...notificationText(n), path: notificationPath(n) };
+  if (await showDeviceNotification(detail)) return 'system';
   window.dispatchEvent(new CustomEvent(PUSH_BANNER_EVENT, { detail }));
   return 'banner';
+}
+
+/** 端末（OS）の通知として出す。出せなければ false */
+async function showDeviceNotification({ id, title, body, path }: PushBannerDetail): Promise<boolean> {
+  if (pushStatus() !== 'granted') return false;
+  const icon = `${import.meta.env.BASE_URL}icons/icon-192.png`;
+  try {
+    const reg = registration ? await registration : null;
+    if (reg) {
+      await reg.showNotification(title, { body, icon, tag: id, data: { url: appUrl(path) } });
+    } else {
+      const sys = new Notification(title, { body, icon, tag: id });
+      sys.onclick = () => {
+        window.focus();
+        window.location.assign(appUrl(path));
+        sys.close();
+      };
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** 近くの猫のお知らせ。画面を見ているときは画面の上に、ほかのタブやアプリを見ているときは端末の通知で出す */
+export async function deliverNearby(detail: PushBannerDetail): Promise<void> {
+  if (document.visibilityState !== 'visible' && (await showDeviceNotification(detail))) return;
+  window.dispatchEvent(new CustomEvent(PUSH_BANNER_EVENT, { detail }));
 }
 
 /**

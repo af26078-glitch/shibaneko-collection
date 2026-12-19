@@ -6,6 +6,9 @@
  */
 export const MAP_SIZE = { width: 1479, height: 939 } as const;
 
+/** 地図の絵のおよその縮尺（1m が何 px か。src/lib/geo.ts の対応点から測った） */
+export const MAP_PX_PER_M = 1.53;
+
 export interface CampusArea {
   id: string;
   code: string;

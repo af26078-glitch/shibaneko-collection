@@ -4,8 +4,7 @@
   gap: 4px;
   border-radius: var(--radius-full);
   background: rgba(255, 255, 255, 0.94);
-  color: var(--color-accent-text);
-  font-weight: 700;
+  color: var(--color-text-sub);
   line-height: 1;
   white-space: nowrap;
 }
@@ -16,19 +15,12 @@
 }
 
 .md {
-  padding: 7px 12px 7px 10px;
+  padding: 4px 10px 4px 8px;
   font-size: var(--fs-sm);
-  background: var(--color-accent-soft);
+  line-height: 1.5;
+  background: var(--color-muted);
 }
 
 a.tag:hover {
-  background: var(--color-accent-soft);
-}
-
-.unknown {
-  color: var(--color-text-sub);
-}
-
-.md.unknown {
-  background: var(--color-beige);
+  color: var(--color-text);
 }

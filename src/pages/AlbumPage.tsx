@@ -6,6 +6,7 @@ import { EmptyState } from '../components/ui/EmptyState';
 import { useAsync } from '../hooks/useAsync';
 import { api } from '../lib/api';
 import type { CatFilter, PostSort } from '../lib/api';
+import { PageHeader } from '../components/layout/PageHeader';
 import page from './Page.module.css';
 import styles from './AlbumPage.module.css';
 
@@ -34,8 +35,7 @@ export function AlbumPage() {
 
   return (
     <div className={page.page}>
-      <p className={page.eyebrow}>ALBUM</p>
-      <h1 className={page.title}>芝猫アルバム</h1>
+      <PageHeader title="芝猫アルバム" />
       <p className={page.lead}>みんなが投稿した写真。どの猫かわからない写真は「未分類」にまとめています。</p>
 
       <div className={styles.toolbar}>

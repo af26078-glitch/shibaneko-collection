@@ -1,0 +1,48 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Frame">
+<g id="Vector">
+<use xlink:href="#stroke0_0_415" fill="#2F8F5B"/>
+<mask id="stroke1_0_415" maskUnits="userSpaceOnUse" x="4.8" y="10.1" width="14" height="13" fill="black">
+<rect fill="white" x="4.8" y="10.1" width="14" height="13"/>
+<use xlink:href="#stroke0_0_415"/>
+</mask>
+<path d="M17.2 16.5C17.2 18.9301 14.8719 20.9 12 20.9C9.12812 20.9 6.8 18.9301 6.8 16.5C6.8 14.0699 9.12812 12.1 12 12.1C14.8719 12.1 17.2 14.0699 17.2 16.5Z" stroke-width="3" stroke="#1A1A1A" mask="url(#stroke1_0_415)"/>
+</g>
+<g id="Vector_2">
+<path d="M5.2 12.9C6.41503 12.9 7.4 11.6912 7.4 10.2C7.4 8.70883 6.41503 7.5 5.2 7.5C3.98497 7.5 3 8.70883 3 10.2C3 11.6912 3.98497 12.9 5.2 12.9Z" fill="#2F8F5B"/>
+<mask id="stroke2_0_415" maskUnits="userSpaceOnUse" x="1" y="5.5" width="8" height="9" fill="black">
+<rect fill="white" x="1" y="5.5" width="8" height="9"/>
+<path d="M5.2 12.9C6.41503 12.9 7.4 11.6912 7.4 10.2C7.4 8.70883 6.41503 7.5 5.2 7.5C3.98497 7.5 3 8.70883 3 10.2C3 11.6912 3.98497 12.9 5.2 12.9Z"/>
+</mask>
+<path d="M7.4 10.2C7.4 11.6912 6.41503 12.9 5.2 12.9C3.98497 12.9 3 11.6912 3 10.2C3 8.70883 3.98497 7.5 5.2 7.5C6.41503 7.5 7.4 8.70883 7.4 10.2Z" stroke-width="3" stroke="#1A1A1A" mask="url(#stroke2_0_415)"/>
+</g>
+<g id="Vector_3">
+<path d="M9.2 9C10.415 9 11.4 7.7464 11.4 6.2C11.4 4.6536 10.415 3.4 9.2 3.4C7.98497 3.4 7 4.6536 7 6.2C7 7.7464 7.98497 9 9.2 9Z" fill="#2F8F5B"/>
+<mask id="stroke3_0_415" maskUnits="userSpaceOnUse" x="5" y="1.4" width="8" height="10" fill="black">
+<rect fill="white" x="5" y="1.4" width="8" height="10"/>
+<path d="M9.2 9C10.415 9 11.4 7.7464 11.4 6.2C11.4 4.6536 10.415 3.4 9.2 3.4C7.98497 3.4 7 4.6536 7 6.2C7 7.7464 7.98497 9 9.2 9Z"/>
+</mask>
+<path d="M11.4 6.2C11.4 7.7464 10.415 9 9.2 9C7.98497 9 7 7.7464 7 6.2C7 4.6536 7.98497 3.4 9.2 3.4C10.415 3.4 11.4 4.6536 11.4 6.2Z" stroke-width="3" stroke="#1A1A1A" mask="url(#stroke3_0_415)"/>
+</g>
+<g id="Vector_4">
+<path d="M14.8 9C16.015 9 17 7.7464 17 6.2C17 4.6536 16.015 3.4 14.8 3.4C13.585 3.4 12.6 4.6536 12.6 6.2C12.6 7.7464 13.585 9 14.8 9Z" fill="#2F8F5B"/>
+<mask id="stroke4_0_415" maskUnits="userSpaceOnUse" x="10.6" y="1.4" width="8" height="10" fill="black">
+<rect fill="white" x="10.6" y="1.4" width="8" height="10"/>
+<path d="M14.8 9C16.015 9 17 7.7464 17 6.2C17 4.6536 16.015 3.4 14.8 3.4C13.585 3.4 12.6 4.6536 12.6 6.2C12.6 7.7464 13.585 9 14.8 9Z"/>
+</mask>
+<path d="M17 6.2C17 7.7464 16.015 9 14.8 9C13.585 9 12.6 7.7464 12.6 6.2C12.6 4.6536 13.585 3.4 14.8 3.4C16.015 3.4 17 4.6536 17 6.2Z" stroke-width="3" stroke="white" mask="url(#stroke4_0_415)"/>
+</g>
+<g id="Vector_5">
+<use xlink:href="#stroke5_0_415" fill="#2F8F5B"/>
+<mask id="stroke6_0_415" maskUnits="userSpaceOnUse" x="14.6" y="5.5" width="8" height="9" fill="black">
+<rect fill="white" x="14.6" y="5.5" width="8" height="9"/>
+<use xlink:href="#stroke5_0_415"/>
+</mask>
+<path d="M21 10.2C21 11.6912 20.015 12.9 18.8 12.9C17.585 12.9 16.6 11.6912 16.6 10.2C16.6 8.70883 17.585 7.5 18.8 7.5C20.015 7.5 21 8.70883 21 10.2Z" stroke-width="3" stroke="white" mask="url(#stroke6_0_415)"/>
+</g>
+</g>
+<defs>
+<path id="stroke0_0_415" d="M12 20.9C14.8719 20.9 17.2 18.9301 17.2 16.5C17.2 14.0699 14.8719 12.1 12 12.1C9.12812 12.1 6.8 14.0699 6.8 16.5C6.8 18.9301 9.12812 20.9 12 20.9Z"/>
+<path id="stroke5_0_415" d="M18.8 12.9C20.015 12.9 21 11.6912 21 10.2C21 8.70883 20.015 7.5 18.8 7.5C17.585 7.5 16.6 8.70883 16.6 10.2C16.6 11.6912 17.585 12.9 18.8 12.9Z"/>
+</defs>
+</svg>

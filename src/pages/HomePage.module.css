@@ -8,7 +8,7 @@
     'actions actions';
   column-gap: var(--space-3);
   align-items: end;
-  padding: var(--space-2) 0 var(--space-8);
+  padding: var(--space-4) 0 var(--space-8);
 }
 
 .heroText {
@@ -48,8 +48,8 @@
 
 .heroTitle {
   margin-top: var(--space-2);
-  font-size: 2.25rem;
-  font-weight: 800;
+  font-size: 1.75rem;
+  font-weight: 700;
   letter-spacing: 0.1em;
   line-height: 1.25;
 }
@@ -58,7 +58,6 @@
   margin-top: var(--space-1);
   font-size: var(--fs-lg);
   font-weight: 700;
-  color: var(--color-accent-text);
   letter-spacing: 0.06em;
 }
 
@@ -82,7 +81,7 @@
   }
 
   .heroTitle {
-    font-size: 3rem;
+    font-size: 2.25rem;
   }
 }
 
@@ -122,7 +121,7 @@
 .todayMedia {
   position: relative;
   min-height: 200px;
-  background: var(--color-beige);
+  background: var(--color-muted);
 }
 
 .todayMedia > div {
@@ -158,7 +157,7 @@
 
 .todayName {
   font-size: 1.75rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.08em;
 }
 
@@ -166,7 +165,7 @@
 .contestSkeleton {
   height: 260px;
   border-radius: var(--radius-lg);
-  background: var(--color-beige);
+  background: var(--color-muted);
 }
 
 .contestSkeleton {
@@ -215,7 +214,7 @@
 .contestTitle {
   margin-top: var(--space-2);
   font-size: var(--fs-xl);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.4;
 }
 
@@ -237,7 +236,7 @@
   gap: var(--space-4);
   padding: var(--space-4);
   border-radius: var(--radius-lg);
-  background: var(--color-beige);
+  background: var(--color-muted);
 }
 
 @media (min-width: 640px) {
@@ -274,7 +273,7 @@
 
 .memoryCat {
   font-size: var(--fs-lg);
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .memoryCaption {
@@ -334,7 +333,7 @@
 
 .bookTitle {
   font-size: var(--fs-lg);
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .bookLead {

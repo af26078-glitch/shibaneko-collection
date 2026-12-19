@@ -65,7 +65,6 @@ export function CatProfilePage() {
           {!c.mainImageUrl && <p className={styles.noPhoto}>メイン写真はまだありません</p>}
         </div>
         <div className={styles.info}>
-          <p className={page.eyebrow}>CAT PROFILE</p>
           <h1 className={styles.name}>{c.name}</h1>
           <p className={c.description ? styles.description : styles.descriptionEmpty}>{c.description ?? `紹介文：${NO_INFO}`}</p>
           <CatInfoList cat={c} />
@@ -87,7 +86,6 @@ export function CatProfilePage() {
       <section className={page.section} aria-label="みんなのお気に入り">
         <div className={page.sectionHead}>
           <div className={page.sectionTitle}>
-            <span className={page.sectionEn}>FAVORITES</span>
             <h2 className={page.sectionJa}>みんなのお気に入り</h2>
             <p className={page.sectionNote}>{c.name}の写真のうち、いいねが多いもの</p>
           </div>
@@ -108,7 +106,6 @@ export function CatProfilePage() {
       <section className={page.section} aria-label="投稿された写真">
         <div className={page.sectionHead}>
           <div className={page.sectionTitle}>
-            <span className={page.sectionEn}>PHOTOS</span>
             <h2 className={page.sectionJa}>投稿された写真</h2>
             <p className={page.sectionNote}>新しい順</p>
           </div>

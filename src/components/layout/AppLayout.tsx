@@ -1,5 +1,5 @@
-import { Award, Bell, BookOpen, Images, Map as MapIcon, Plus, Sparkles, Trophy } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+import { Sparkles, Trophy } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthContext';
 import { useUnreadCount } from '../../hooks/useUnreadCount';
@@ -9,37 +9,32 @@ import { enablePush } from '../../lib/pushSubscription';
 import { useEffect } from 'react';
 import { SetupGuide } from '../onboarding/SetupGuide';
 import { PushBanner } from '../push/PushBanner';
+import tabMapActive from '../../assets/icons/tab-map-active.svg';
+import tabMap from '../../assets/icons/tab-map.svg';
 import { Avatar } from '../ui/Avatar';
+import { NearbyProvider } from '../../nearby/NearbyContext';
+import { CatIcon } from '../ui/CatIcon';
+import type { CatIconName } from '../ui/CatIcon';
 import { Logo } from './Logo';
 import styles from './AppLayout.module.css';
 
 /**
  * 下のタブは Figma のデザイン案と同じ「通知・バッジ・マップ・投稿・プロフィール」。
- * マップが最初の画面（/）。図鑑・アルバム・おすすめは上部ヘッダー（PC はサイドバー）から開く。
+ * マップが最初の画面（/）。図鑑・アルバムはマップ画面の右上のアイコン（PC はサイドバー）から開く。
  */
-const TABS: {
-  to: string;
-  label: string;
-  icon: LucideIcon | null;
-  end?: boolean;
-}[] = [
-  { to: '/notifications', label: '通知', icon: Bell },
-  { to: '/badges', label: 'バッジ', icon: Award },
-  { to: '/', label: 'マップ', icon: MapIcon, end: true },
-  { to: '/post', label: '投稿', icon: Plus },
-  { to: '/me', label: 'プロフィール', icon: null },
+const TABS: { to: string; label: string; icon: CatIconName | 'map' | 'avatar'; end?: boolean }[] = [
+  { to: '/notifications', label: '通知', icon: 'suzu' },
+  { to: '/badges', label: 'バッジ', icon: 'rosette' },
+  { to: '/', label: 'マップ', icon: 'map', end: true },
+  { to: '/post', label: '投稿', icon: 'cameraPlus' },
+  { to: '/me', label: 'プロフィール', icon: 'avatar' },
 ];
 
-const MORE: { to: string; label: string; ja: string; icon: LucideIcon }[] = [
-  { to: '/home', label: 'PICKUP', ja: '今日の芝猫・新着', icon: Sparkles },
-  { to: '/cats', label: 'CAT BOOK', ja: '芝猫図鑑', icon: BookOpen },
-  { to: '/album', label: 'ALBUM', ja: 'アルバム', icon: Images },
-  {
-    to: '/contests',
-    label: 'CONTEST',
-    ja: 'フォトコンテスト（準備中）',
-    icon: Trophy,
-  },
+const MORE: { to: string; label: string; icon: ReactNode }[] = [
+  { to: '/home', label: '今日の芝猫・新着', icon: <Sparkles size={22} aria-hidden /> },
+  { to: '/cats', label: '芝猫図鑑', icon: <CatIcon name="zukan" /> },
+  { to: '/album', label: 'アルバム', icon: <CatIcon name="album" /> },
+  { to: '/contests', label: 'フォトコンテスト（準備中）', icon: <Trophy size={22} aria-hidden /> },
 ];
 
 function navClass({ isActive }: { isActive: boolean }) {
@@ -55,6 +50,13 @@ export function AppLayout() {
     if (usingSupabase && user && pushStatus() === 'granted') void enablePush().catch(() => {});
   }, [user?.id]);
 
+  const tabIcon = (icon: (typeof TABS)[number]['icon'], active: boolean) => {
+    if (icon === 'avatar') return user && <Avatar username={user.username} url={user.avatarUrl} size={26} />;
+    // マップの足あとは2色なので、選択中とそれ以外で素材を分けている
+    if (icon === 'map') return <img src={active ? tabMapActive : tabMap} alt="" />;
+    return <CatIcon name={icon} />;
+  };
+
   return (
     <div className={styles.shell}>
       <PushBanner />
@@ -65,84 +67,65 @@ export function AppLayout() {
         </div>
       )}
 
-      {/* スマホ・タブレット：上部ヘッダー（図鑑・アルバム・おすすめへの入口） */}
-      <header className={styles.header}>
-        <Logo showEnglish={false} />
-        <nav className={styles.headerActions} aria-label="ほかの画面">
-          <NavLink to="/home" aria-label="今日の芝猫・新着" className={styles.headerIcon}>
-            <Sparkles size={21} />
-          </NavLink>
-          <NavLink to="/cats" aria-label="芝猫図鑑" className={styles.headerIcon}>
-            <BookOpen size={21} />
-          </NavLink>
-          <NavLink to="/album" aria-label="アルバム" className={styles.headerIcon}>
-            <Images size={21} />
-          </NavLink>
-        </nav>
-      </header>
-
       {/* PC：左サイドバー */}
       <aside className={styles.sidebar}>
         <div className={styles.sidebarLogo}>
           <Logo />
         </div>
         <nav className={styles.sideNav} aria-label="メインメニュー">
-          {TABS.map(({ to, label, icon: Icon, end }) => (
+          {TABS.map(({ to, label, icon, end }) => (
             <NavLink key={to} to={to} end={end} className={navClass}>
-              <span className={to === '/post' ? styles.postIcon : styles.navIcon}>
-                {Icon ? <Icon size={19} /> : user && <Avatar username={user.username} url={user.avatarUrl} size={24} />}
-              </span>
-              <span className={styles.navTextJa}>{label}</span>
-              {to === '/notifications' && unread > 0 && (
-                <span className={styles.count} aria-label={`未読${unread}件`}>
-                  {unread > 99 ? '99+' : unread}
-                </span>
+              {({ isActive }) => (
+                <>
+                  <span className={styles.navIcon}>{tabIcon(icon, isActive)}</span>
+                  {label}
+                  {to === '/notifications' && unread > 0 && (
+                    <span className={styles.count} aria-label={`未読${unread}件`}>
+                      {unread > 99 ? '99+' : unread}
+                    </span>
+                  )}
+                </>
               )}
             </NavLink>
           ))}
           <p className={styles.sideHeading}>もっと見る</p>
-          {MORE.map(({ to, label, ja, icon: Icon }) => (
+          {MORE.map(({ to, label, icon }) => (
             <NavLink key={to} to={to} className={navClass}>
-              <span className={styles.navIcon}>
-                <Icon size={19} />
-              </span>
-              <span className={styles.navText}>
-                <span className={styles.navLabel}>{label}</span>
-                <span className={styles.navJa}>{ja}</span>
-              </span>
+              <span className={styles.navIcon}>{icon}</span>
+              {label}
             </NavLink>
           ))}
         </nav>
-        <div className={styles.sidebarFoot}>
-          <p className={styles.campus}>芝浦工業大学 大宮キャンパス</p>
-        </div>
+        <p className={styles.campus}>芝浦工業大学 大宮キャンパス</p>
       </aside>
 
       <main className={styles.main}>
-        <Outlet />
+        {user && (
+          <NearbyProvider key={user.id} userId={user.id}>
+            <Outlet />
+          </NearbyProvider>
+        )}
       </main>
 
       {/* スマホ・タブレット：下のタブ（Figma と同じ並び） */}
       <nav className={styles.bottomNav} aria-label="メインメニュー">
-        {TABS.map(({ to, label, icon: Icon, end }) => (
+        {TABS.map(({ to, label, icon, end }) => (
           <NavLink
             key={to}
             to={to}
             end={end}
-            className={({ isActive }) =>
-              [styles.bottomItem, to === '/post' && styles.bottomPost, isActive && styles.bottomActive].filter(Boolean).join(' ')
-            }
+            className={({ isActive }) => [styles.bottomItem, isActive && styles.bottomActive].filter(Boolean).join(' ')}
             aria-label={to === '/notifications' && unread > 0 ? `通知（未読${unread}件）` : undefined}
           >
-            <span className={styles.bottomIcon}>
-              {Icon ? (
-                <Icon size={22} strokeWidth={to === '/post' ? 2.4 : 2} />
-              ) : (
-                user && <Avatar username={user.username} url={user.avatarUrl} size={26} />
-              )}
-              {to === '/notifications' && unread > 0 && <span className={styles.dot} aria-hidden />}
-            </span>
-            <span className={styles.bottomLabel}>{label}</span>
+            {({ isActive }) => (
+              <>
+                <span className={styles.bottomIcon}>
+                  {tabIcon(icon, isActive)}
+                  {to === '/notifications' && unread > 0 && <span className={styles.dot} aria-hidden />}
+                </span>
+                <span className={styles.bottomLabel}>{label}</span>
+              </>
+            )}
           </NavLink>
         ))}
       </nav>

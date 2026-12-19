@@ -1,8 +1,10 @@
-import { Bookmark, Heart } from 'lucide-react';
+import { Bookmark } from 'lucide-react';
 import { useState } from 'react';
 import { api } from '../../lib/api';
 import { toMessage } from '../../lib/errors';
 import { formatCount } from '../../lib/format';
+import likedPaw from '../../assets/icons/pin-today.svg';
+import { CatIcon } from '../ui/CatIcon';
 import { useToast } from '../ui/Toast';
 import styles from './ReactionButtons.module.css';
 
@@ -47,13 +49,9 @@ export function LikeButton({
       aria-label={liked ? 'いいねを取り消す' : 'いいねする'}
       onClick={toggle}
     >
-      <Heart
-        size={20}
-        fill={liked ? 'currentColor' : 'none'}
-        className={pop ? styles.pop : undefined}
-        onAnimationEnd={() => setPop(false)}
-        aria-hidden
-      />
+      <span className={[styles.icon, pop && styles.pop].filter(Boolean).join(' ')} onAnimationEnd={() => setPop(false)}>
+        {liked ? <img src={likedPaw} alt="" /> : <CatIcon name="pawLike" size={22} />}
+      </span>
       <span className={styles.count}>{formatCount(count)}</span>
     </button>
   );
@@ -85,10 +83,11 @@ export function FavoriteButton({ postId, favorited, onChange }: { postId: string
       type="button"
       className={[styles.button, favorited && styles.saved].filter(Boolean).join(' ')}
       aria-pressed={favorited}
+      aria-label="お気に入り"
+      title={favorited ? 'お気に入りから外す' : 'お気に入りに保存'}
       onClick={toggle}
     >
-      <Bookmark size={19} fill={favorited ? 'currentColor' : 'none'} aria-hidden />
-      <span>{favorited ? '保存済み' : 'お気に入り'}</span>
+      <Bookmark size={22} fill={favorited ? 'currentColor' : 'none'} aria-hidden />
     </button>
   );
 }

@@ -57,5 +57,5 @@ export function PhotoImage({ src, width, height, alt, lazy = true, exactRatio, m
   );
 
   if (!maxHeight) return frame;
-  return <div style={{ maxWidth: `calc(${maxHeight} / ${ratio})`, margin: '0 auto' }}>{frame}</div>;
+  return <div style={{ width: '100%', maxWidth: `calc(${maxHeight} / ${ratio})`, margin: '0 auto' }}>{frame}</div>;
 }
