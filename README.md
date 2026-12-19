@@ -31,7 +31,7 @@ npm run dev
 ## スマホで試す
 
 **方法1：GitHub Pages で開く（おすすめ）**
-スマホのブラウザで https://af26078-glitch.github.io/shibaneko-collection/ を開き、芝浦工業大学のメールアドレスで登録・ログインします。
+スマホのブラウザで https://shibaneko-app.github.io/shibaneko-collection/ を開き、芝浦工業大学のメールアドレスで登録・ログインします。
 iPhone で通知を受け取るときは、Safari の共有ボタン →「ホーム画面に追加」で追加したアプリから開きます（ホーム画面のアプリは Safari とは別に、最初の1回だけログインが必要です）。
 `main` に変更を送ると、GitHub Actions（`.github/workflows/deploy-prototype.yml`）がテストとプロトタイプ用ビルド（`npm run build:prototype`）を行い、自動で更新します。
 
@@ -108,7 +108,7 @@ select id from auth.users where email = '管理者にする人のメールアド
 
 ### 認証メールの設定（Supabase のダッシュボード）
 
-- **Authentication → URL Configuration**：Site URL と Redirect URLs に、アプリの URL（`https://af26078-glitch.github.io/shibaneko-collection/`）を入れる。メールのリンクから戻る先になる
+- **Authentication → URL Configuration**：Site URL と Redirect URLs に、アプリの URL（`https://shibaneko-app.github.io/shibaneko-collection/`）を入れる。メールのリンクから戻る先になる
 - **Authentication → SMTP Settings**：独自の SMTP（Gmail のアプリ パスワードなど）をつなぐ。つながないと、Supabase の組織のメンバー以外には確認メールが届かない
 - **Authentication → Email Templates**：確認メール・パスワード再設定メールの件名と本文を日本語にしておくと、迷惑メールに入りにくくなる
 - 確認メールのリンクは 1 回しか使えない。2 回目に開くと「期限切れ」になるが、登録はすでに終わっているので、そのままログインすればよい

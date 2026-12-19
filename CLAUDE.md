@@ -5,8 +5,8 @@
 
 ## 進め方のルール
 - 報告・UI文言・エラーメッセージは日本語。
-- リポジトリ：https://github.com/af26078-glitch/shibaneko-collection（ブランチ main）。元のリポジトリ https://github.com/cy25021-lab/shibaneko-collection をもとにしている
-- スマホ用の公開 URL：https://af26078-glitch.github.io/shibaneko-collection/（GitHub Pages。main に push すると `.github/workflows/deploy-prototype.yml` がテスト→`build:prototype`→公開）
+- リポジトリ：https://github.com/shibaneko-app/shibaneko-collection（ブランチ main）。元のリポジトリ https://github.com/cy25021-lab/shibaneko-collection をもとにしている
+- スマホ用の公開 URL：https://shibaneko-app.github.io/shibaneko-collection/（GitHub Pages。main に push すると `.github/workflows/deploy-prototype.yml` がテスト→`build:prototype`→公開）
 - 各Phaseの終わりに `npm run build` と `npm test` を実際に実行し、出力を確認してから報告する。実行していないテストを成功と書かない。
 - 秘密情報は `.env.local`（git に含めない）。service_role キーはフロントエンドで絶対に使わない。
 
